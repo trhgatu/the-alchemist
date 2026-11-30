@@ -135,7 +135,7 @@ export function CraftingsIndex({ projects }: { projects: Project[] }) {
                 </span>
                 <span
                   className={cn(
-                    "text-sm text-[#8a7e69] transition-opacity duration-500 md:shrink-0",
+                    "font-garamond italic text-lg md:text-xl text-[#a39680] transition-opacity duration-500 md:shrink-0",
                     dimmed && "opacity-30"
                   )}
                 >

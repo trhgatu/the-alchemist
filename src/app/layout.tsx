@@ -4,7 +4,6 @@ import { Kings, EB_Garamond } from "next/font/google";
 import "./globals.css";
 import LenisScroll from "@/components/common/LenisScroll";
 import { ThemeProvider } from "@/components/shared/ThemeProvider";
-import { ReactQueryProvider } from "@/app/providers/react-query-provider";
 import { siteConfig } from "@/config/site";
 
 const ebGaramond = EB_Garamond({
@@ -55,11 +54,7 @@ export const metadata: Metadata = {
     images: [siteConfig.ogImage],
     creator: "@trhgatu",
   },
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon-16x16.png",
-    apple: "/apple-icon.png",
-  },
+  icons: siteConfig.icons,
 };
 
 export default function RootLayout({
@@ -77,19 +72,17 @@ export default function RootLayout({
         <div id="page-wrapper">
           <div className="lenis-body">
             <div className="lenis-content">
-              <ReactQueryProvider>
-                <ThemeProvider
-                  attribute="class"
-                  defaultTheme="dark"
-                  forcedTheme="dark"
-                  enableSystem={false}
-                  disableTransitionOnChange
-                >
-                  <LenisScroll />
-                  <main>{children}</main>
-                  <Analytics />
-                </ThemeProvider>
-              </ReactQueryProvider>
+              <ThemeProvider
+                attribute="class"
+                defaultTheme="dark"
+                forcedTheme="dark"
+                enableSystem={false}
+                disableTransitionOnChange
+              >
+                <LenisScroll />
+                <main>{children}</main>
+                <Analytics />
+              </ThemeProvider>
             </div>
           </div>
         </div>

@@ -55,7 +55,7 @@ const WORKS: Omit<Project, keyof Text>[] = [
     category: "Frontend",
     projectStatus: "Completed",
     status: "published",
-    link: "https://thatu.dev",
+    link: "https://trhgatu.tech",
     repo: "https://github.com/trhgatu/thatu",
     featured: true,
     year: "2026",

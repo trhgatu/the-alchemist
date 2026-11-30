@@ -108,7 +108,7 @@ export const translations = {
           '"Trong điệu vũ giả kim của sự tồn tại, cái mới không thể thành hình cho đến khi cái cũ được buông bỏ."',
         text2:
           '"Lò rèn của sự sáng tạo luôn đòi hỏi ngọn lửa thử thách. Những vấp ngã ngày hôm qua là mồi lửa để thanh lọc nên một ý chí kiên định."',
-        text3: '"Để rồi từ đáy vực của sự tôi luyện, ta bước ra ánh sáng.',
+        text3: '"Từ đáy vực của sự tôi luyện, bước ra ánh sáng.',
         text3Highlight: 'Tâm trí sắc bén như thép, và linh hồn kết tinh thành vàng ròng."',
         footer: '"Chúng ta bắt đầu lại. Với vàng ròng trong cốt tủy."',
       },

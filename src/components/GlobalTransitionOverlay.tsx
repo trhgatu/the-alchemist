@@ -10,6 +10,7 @@ import { useAppStore } from "@/hooks/useAppStore";
 export function GlobalTransitionOverlay() {
   const oglRef = useRef<OglTransitionRef>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const activeTweenRef = useRef<gsap.core.Tween | null>(null);
   const router = useRouter();
   const pathname = usePathname();
 
@@ -19,67 +20,63 @@ export function GlobalTransitionOverlay() {
 
   useEffect(() => {
     setHasHydrated(true);
+    return () => {
+      activeTweenRef.current?.kill();
+    };
   }, []);
 
   useGSAP(() => {
     if (!hasHydrated) return;
 
     if (isTransitioning && transitionHref) {
-      // Show the canvas
       setIsVisible(true);
 
-      // We need to wait a tick for the canvas to mount if it was hidden
-      setTimeout(() => {
-        // EXIT ANIMATION: Screen turns BLACK (uProgress goes from 1.0 to 0.0)
-        // Ensure starting state is 1.0 (transparent)
-        if (oglRef.current) {
-          oglRef.current.setProgress(1.0);
-        }
+      // Wait one animation frame for OglTransitionOverlay to mount when it was hidden
+      const rafId = requestAnimationFrame(() => {
+        activeTweenRef.current?.kill();
+        oglRef.current?.setProgress(1.0);
 
         const state = { p: 1.0 };
-        gsap.to(state, {
+        activeTweenRef.current = gsap.to(state, {
           p: 0.0,
           duration: 1.2,
           ease: "power2.inOut",
           onUpdate: () => {
-            if (oglRef.current) {
-              oglRef.current.setProgress(state.p);
-            }
+            oglRef.current?.setProgress(state.p);
           },
           onComplete: () => {
-            // Once screen is completely black, actually navigate
+            activeTweenRef.current = null;
             router.push(transitionHref);
           },
         });
-      }, 50);
+      });
+
+      return () => cancelAnimationFrame(rafId);
     }
   }, [isTransitioning, transitionHref, hasHydrated, router]);
 
-  // When pathname changes, we trigger the ENTRY animation
-  // (Screen turns TRANSPARENT: uProgress goes from 0.0 to 1.0)
+  // When pathname changes, trigger the ENTRY animation (0.0 -> 1.0)
   useGSAP(() => {
     if (!hasHydrated || !isTransitioning) return;
 
-    // We reached the new page! Reset states.
     setTransitionHref(null);
     setIsTransitioning(false);
 
-    // Play entry animation
+    activeTweenRef.current?.kill();
     const state = { p: 0.0 };
-    gsap.to(state, {
+    activeTweenRef.current = gsap.to(state, {
       p: 1.0,
       duration: 1.8,
       ease: "power2.inOut",
       onUpdate: () => {
-        if (oglRef.current) {
-          oglRef.current.setProgress(state.p);
-        }
+        oglRef.current?.setProgress(state.p);
       },
       onComplete: () => {
+        activeTweenRef.current = null;
         setIsVisible(false);
       },
     });
-  }, [pathname]); // Depend on pathname change
+  }, [pathname]);
 
   if (!isVisible) return null;
 

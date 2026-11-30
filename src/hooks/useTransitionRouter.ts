@@ -5,11 +5,11 @@ import { useAppStore } from "./useAppStore";
 
 export function useTransitionRouter() {
   const router = useRouter();
-  const { setIsTransitioning, setTransitionHref } = useAppStore();
+  const { isTransitioning, setIsTransitioning, setTransitionHref } = useAppStore();
 
   const transitionTo = (href: string) => {
-    // If we are already on the same page, do nothing
-    if (window.location.pathname === href) return;
+    // Ignore if already on the target page or a transition is in flight
+    if (window.location.pathname === href || isTransitioning) return;
 
     // Set transition state to trigger exit animation
     setTransitionHref(href);

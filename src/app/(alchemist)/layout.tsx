@@ -1,7 +1,5 @@
 import { ForgeNavigationWrapper } from "@/components/shared/forge";
 import SplashCursor from "@/features/alchemist/shared/effects/SplashCursor";
-// import { View } from '@react-three/drei';
-// import InfinityLoopScene from '@/features/alchemist/chronicles/scenes/InfinityLoopScene';
 import { cookies } from "next/headers";
 import LoaderWithOverlay from "@/components/PreLoaderOverlay";
 import ViewCanvas from "@/components/ViewCanvas";
