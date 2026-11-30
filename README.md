@@ -12,10 +12,10 @@ This portfolio is not a résumé. It is a record of how I learned to make things
 
 Inspired by _The Alchemist_, the whole space is built as an old book that passes through the four stages of transmutation:
 
-- **Nigredo (Blackening):** the night of confusion, where every old illusion must burn down to ash.
-- **Albedo (Whitening):** a flame kindled by raw, early lines of code, searching for order in chaos.
-- **Citrinitas (Yellowing):** the moment of awakening, when architectural thinking and a sense of beauty begin to merge.
-- **Rubedo (Reddening):** the Great Work goes on, making works that can stand on their own and give off light.
+- **Nigredo (Blackening):** an aimless silence—no goal, no destination, waiting for a single spark to begin.
+- **Albedo (Whitening):** the first lines of code, late nights wrestling with logic, and a mind growing clearer day by day.
+- **Citrinitas (Yellowing):** letting go of outside labels, finding pure joy in turning abstract ideas into tangible craft.
+- **Rubedo (Reddening):** things falling into place—a slower, surer pace, knowing today is only the beginning.
 
 ![](.github/assets/journal.webp)
 
@@ -23,7 +23,7 @@ Inspired by _The Alchemist_, the whole space is built as an old book that passes
 
 None of the pages, flames or mist on screen are pre-rendered video. They are drawn in real time, pixel by pixel.
 
-**Storytelling in shaders.** The opening name and the fire hidden in its strokes are one WebGL2 shader (OGL), sharp at any distance. The frames that dissolve into mist around each picture are hand-written shaders too, and they drift toward the visitor's cursor.
+**Storytelling in shaders.** The opening preloader, the name on the washi sheet, and the fire burning inside its strokes are WebGL2 shaders (OGL), sharp at any distance. The mist frames around each photo are hand-written shaders too, awakening from antique charcoal into rich color under the visitor's cursor.
 
 ![](.github/assets/portal.webp)
 
@@ -47,7 +47,7 @@ None of the pages, flames or mist on screen are pre-rendered video. They are dra
 
 - **Core:** Next.js 15 (App Router, Turbopack) · React 19 · TypeScript
 - **Visuals and motion:** OGL · React Three Fiber and drei · GSAP and ScrollTrigger · Lenis
-- **Structure and data:** Tailwind CSS v4 · Zustand · TanStack Query
+- **Structure and state:** Tailwind CSS v4 · Zustand
 - **Type:** Kings · EB Garamond
 
 ---

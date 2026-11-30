@@ -12,10 +12,10 @@ Portfolio này không phải một bản lý lịch. Nó là ghi chép về các
 
 Lấy cảm hứng từ _Nhà Giả Kim_, toàn bộ không gian này được dựng nên như một cuốn sách cổ, trải qua bốn giai đoạn chuyển hoá:
 
-- **Nigredo (Hắc hoá):** màn đêm của sự hoang mang, nơi mọi ảo tưởng cũ buộc phải cháy rụi thành tro.
-- **Albedo (Bạch hoá):** đốm lửa nhen nhóm từ những dòng code sơ khai, tìm kiếm trật tự trong hỗn mang.
-- **Citrinitas (Hoàng hoá):** khoảnh khắc thức tỉnh, khi tư duy kiến trúc và mỹ cảm bắt đầu hợp nhất.
-- **Rubedo (Hồng hoá):** Đại Công Trình tiếp diễn, tạo ra những tác phẩm có thể tự đứng vững và phát sáng.
+- **Nigredo (Hắc hoá):** khoảng lặng vô định — không mục tiêu, không điểm đến, chờ đợi điểm chạm để bắt đầu.
+- **Albedo (Bạch hoá):** những dòng code đầu tiên, những đêm gỡ bài toán logic quên cả thời gian và tâm trí ngày một sáng tỏ.
+- **Citrinitas (Hoàng hoá):** buông bỏ danh xưng bên ngoài, tìm thấy niềm vui thuần khiết khi biến ý tưởng trừu tượng thành thứ hữu hình.
+- **Rubedo (Hồng hoá):** mọi thứ dần đi vào quỹ đạo — chậm rãi, chắc chắn hơn, biết rằng hôm nay mới chỉ là điểm khởi đầu.
 
 ![](.github/assets/journal.webp)
 
@@ -23,7 +23,7 @@ Lấy cảm hứng từ _Nhà Giả Kim_, toàn bộ không gian này được d
 
 Mỗi trang sách, ngọn lửa hay làn sương trên màn hình đều không phải video dựng sẵn. Chúng được vẽ ra theo thời gian thực, từng pixel một.
 
-**Tự sự bằng shader.** Cái tên mở đầu và ngọn lửa ngầm trong từng nét chữ là một shader WebGL2 (OGL), sắc nét ở mọi cự ly. Những khung viền tan vào sương quanh mỗi tấm ảnh cũng là shader viết tay, cuộn theo con trỏ của người xem.
+**Tự sự bằng shader.** Màn mở đầu, cái tên trên tờ giấy washi và ngọn lửa cháy bên trong từng nét chữ đều là shader WebGL2 (OGL), sắc nét ở mọi cự ly. Những khung sương mù quanh mỗi tấm ảnh cũng là shader viết tay, bừng màu từ tông than chì cổ dưới con trỏ của người xem.
 
 ![](.github/assets/portal.webp)
 
@@ -47,7 +47,7 @@ Mỗi trang sách, ngọn lửa hay làn sương trên màn hình đều không 
 
 - **Lõi:** Next.js 15 (App Router, Turbopack) · React 19 · TypeScript
 - **Thị giác và chuyển động:** OGL · React Three Fiber và drei · GSAP và ScrollTrigger · Lenis
-- **Cấu trúc và dữ liệu:** Tailwind CSS v4 · Zustand · TanStack Query
+- **Cấu trúc và trạng thái:** Tailwind CSS v4 · Zustand
 - **Kiểu chữ:** Kings · EB Garamond
 
 ---
