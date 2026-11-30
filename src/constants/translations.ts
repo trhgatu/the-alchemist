@@ -99,7 +99,7 @@ export const translations = {
     },
     hero: {
       role: "Creative Developer",
-      tagline: "Đây là ghi chép về cách tôi học làm ra mọi thứ.",
+      tagline: "Đây là ghi chép về cách tôi học tạo ra mọi thứ.",
       scroll: "cuộn để mở",
     },
     chronicles: {
