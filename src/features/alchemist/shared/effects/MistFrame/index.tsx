@@ -109,16 +109,12 @@ void main() {
   float smoke1 = fbm(uv * vec2(2.5, 2.0) + vec2(uTime * 0.05, -uTime * 0.08));
   float smoke2 = fbm(uv * vec2(5.5, 4.5) + vec2(-uTime * 0.09, uTime * 0.12) + smoke1 * 0.4);
 
-  // Cursor: ripple + mist vortex
+  // Cursor distance (used for subtle mist push, warm glow, and transmute origin)
   vec2 mDelta = (frag - uMouse) / H;
   float mDist = length(mDelta);
-  float rippleWave = sin(mDist * 28.0 - uTime * 6.5) * exp(-mDist * 4.2) * uHover;
-  vec2 rippleDisp = normalize(mDelta + vec2(0.0001)) * rippleWave * 0.022;
-  float mSwirl = exp(-mDist * 3.5) * (uHover * 0.75 + uMouseStrength * 0.25);
-  vec2 swirlDisp = vec2(-mDelta.y, mDelta.x) * mSwirl * 0.045;
-  vec2 hoverDisp = rippleDisp + swirlDisp;
+  vec2 mistPush = normalize(mDelta + vec2(0.0001)) * exp(-mDist * 4.0) * uHover * 0.012;
 
-  vec2 mistDisplace = vec2(smoke1, smoke2) * 0.055 + hoverDisp * 1.4;
+  vec2 mistDisplace = vec2(smoke1, smoke2) * 0.055 + mistPush;
   vec2 warpedP = (frag - center) / H + mistDisplace * vec2(aspect, 1.0);
   float dist = sdRoundedBox(warpedP, halfSize / H, 0.04);
 
@@ -129,15 +125,10 @@ void main() {
   }
 
   vec2 localUv = clamp((frag - (center - halfSize)) / (2.0 * halfSize), 0.0, 1.0);
-  vec2 imgUv = getCoverUv(localUv, uImageSize, 2.0 * halfSize) + hoverDisp;
-  float chroma = length(hoverDisp) * 1.6;
-  vec3 color;
-  color.r = texture2D(uTex, clamp(imgUv + hoverDisp * chroma, 0.001, 0.999)).r;
+  vec2 imgUv = getCoverUv(localUv, uImageSize, 2.0 * halfSize);
   vec4 centerTexel = texture2D(uTex, clamp(imgUv, 0.001, 0.999));
-  color.g = centerTexel.g;
-  color.b = texture2D(uTex, clamp(imgUv - hoverDisp * chroma, 0.001, 0.999)).b;
   // Transparent images (cut-out portraits) sit on a pale backdrop, not black
-  color = mix(vec3(0.93, 0.92, 0.89), color, centerTexel.a);
+  vec3 color = mix(vec3(0.93, 0.92, 0.89), centerTexel.rgb, centerTexel.a);
 
   // Alchemical Transmutation: Resting antique charcoal/silver -> Slow organic amber-gold burn into rich colour on hover
   if (uTransmute > 0.5) {
@@ -175,9 +166,7 @@ void main() {
   }
 
   float spotlight = exp(-mDist * 3.2) * uHover;
-  color += vec3(1.0, 0.94, 0.84) * spotlight * 0.32;
-  float focusRing = exp(-pow((mDist - 0.12 - sin(uTime * 3.5) * 0.018) * 18.0, 2.0)) * uHover * 0.25;
-  color += vec3(0.95, 0.98, 1.0) * focusRing;
+  color += vec3(1.0, 0.94, 0.84) * spotlight * 0.12;
 
   float internalSmoke = smoke1 * 0.5 + smoke2 * 0.5;
   color += vec3(internalSmoke) * 0.06;

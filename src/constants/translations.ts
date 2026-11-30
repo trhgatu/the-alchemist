@@ -37,22 +37,22 @@ export const translations = {
         journal: {
           nigredo: {
             title: "Nigredo: The Void",
-            desc: "Lost in the dark, not knowing who to become, nor which way to go. Days passed without shape, like raw metal lying still at the bottom of the furnace. Yet the old books are clear: before metal can turn to gold, it must first turn black.",
+            desc: "An aimless silence—no goal, no destination. Days slipped by quietly, dim and without any clear shape. All of it back then was just a still void, waiting for a single spark to begin.",
             initial: "N",
           },
           albedo: {
             title: "Albedo: Purification",
-            desc: "The first lines of code appeared, and a small flame lit the furnace for the very first time. Noise was washed away with the years, until rough syntax found an even breath. No one was watching, only a small flame that never went out, and a mirror within growing clearer each day.",
+            desc: "Everything changed the moment my hands typed the first lines of code. There were nights sitting alone before the screen, wrestling with a logic problem until I lost all track of time. No need for anyone to watch—just the steady rhythm of the keyboard and a mind growing clearer day by day.",
             initial: "A",
           },
           citrinitas: {
             title: "Citrinitas: Awakening",
-            desc: "In the silence of the forge, the spark caught. A Personal Legend called out, clear at last, and every narrow title fell away like an old cloak. From then on, the hands worked not out of fear, but for the joy of breathing life into things that had no form.",
+            desc: "No longer swept up by outside labels, I knew for sure what I needed to do. Writing code or learning a new architecture was no longer a pressure, but the pure joy of turning abstract ideas into something tangible with my own hands.",
             initial: "C",
           },
           rubedo: {
             title: "Rubedo: Realization",
-            desc: "The raw metal of those years has crystallized into pure gold. The flames of trial subside, giving way to the pride of creation. It is time to carry creations still warm into the world.",
+            desc: "Things have gradually fallen into place. The rush of the early days gives way to a slower, surer pace. The journey goes on, and what stands here today is only the beginning.",
             initial: "R",
           },
         },
@@ -129,22 +129,22 @@ export const translations = {
         journal: {
           nigredo: {
             title: "Nigredo: Hư Vô",
-            desc: "Lạc giữa bóng tối, chưa biết mình là ai, chưa rõ lối đi. Chuỗi ngày không hình hài, tựa kim loại thô nằm chìm nơi đáy lò. Nhưng sách xưa vẫn chép: muốn luyện nên vàng ròng, trước hết kim loại phải hoá đen.",
+            desc: "Một khoảng lặng vô định — không mục tiêu, không điểm đến. Ngày tháng cứ thế trôi qua trong lặng lẽ, mờ nhạt và chưa có lấy hình hài rõ ràng. Tất cả khi ấy chỉ là khoảng trống tĩnh mịch, chờ đợi điểm chạm để bắt đầu.",
             initial: "N",
           },
           albedo: {
             title: "Albedo: Thanh Tẩy",
-            desc: "Những dòng mã đầu tiên xuất hiện, và một ngọn lửa nhỏ nhóm lên nơi đáy lò. Tạp âm được gạn lọc qua năm tháng, để dòng lệnh thô ráp dần có được nhịp thở đều đặn. Không cần ai chứng kiến, chỉ có ngọn lửa chưa từng tàn, và tâm trí mỗi ngày một sáng tỏ.",
+            desc: "Mọi thứ đã đổi khác từ khoảnh khắc đôi tay gõ những dòng code đầu tiên. Có những đêm ngồi một mình trước màn hình, loay hoay gỡ một bài toán logic đến mức quên cả thời gian. Không cần ai chứng kiến, chỉ có tiếng bàn phím gõ đều và cảm giác tâm trí ngày một sáng tỏ.",
             initial: "A",
           },
           citrinitas: {
             title: "Citrinitas: Thức Tỉnh",
-            desc: "Giữa sự im lặng của lò rèn, tia lửa bùng lên. Vận mệnh của chính mình cất tiếng gọi, và mọi danh xưng chật hẹp bỗng rơi rụng như trút bỏ tấm áo cũ. Kể từ đó, đôi tay không còn làm việc vì sợ hãi, mà vì niềm vui được dựng nên những điều chưa từng có hình hài.",
+            desc: "Không còn bị cuốn theo những danh xưng bên ngoài, tôi biết chắc điều mình cần làm là gì. Viết code hay học một kiến trúc mới không còn là áp lực, mà trở thành niềm vui thuần khiết khi tự tay biến những ý tưởng trừu tượng thành thứ hữu hình.",
             initial: "C",
           },
           rubedo: {
             title: "Rubedo: Hiện Thực",
-            desc: "Kim loại thô năm ấy nay đã kết tinh thành vàng ròng. Ngọn lửa thử thách lắng xuống, nhường chỗ cho niềm kiêu hãnh của sự kiến tạo. Đã đến lúc mang những tạo vật còn nguyên hơi ấm bước ra thế giới.",
+            desc: "Mọi thứ đã dần đi vào quỹ đạo. Thay cho sự vội vã thuở đầu là nhịp đi chậm rãi và chắc chắn hơn. Hành trình vẫn đang tiếp diễn, và những gì làm được hôm nay mới chỉ là điểm khởi đầu.",
             initial: "R",
           },
         },

@@ -11,10 +11,25 @@ import { MistFrame } from "@/features/alchemist/shared/effects/MistFrame";
 // each photo kept in frame, [x, y] from the top-left.
 const PHOTOS = {
   nigredo: { src: "/assets/images/the-alchemist/old.webp", focus: [0.42, 0.62], zoom: 1 },
-  albedo: { src: "/assets/images/the-alchemist/night.webp", focus: [0.62, 0.5], zoom: 1.9 },
+  albedo: { src: "/assets/images/the-alchemist/night.webp", focus: [0.62, 0.5], zoom: 1.45 },
   citrinitas: { src: "/assets/images/the-alchemist/desk.webp", focus: [0.62, 0.6], zoom: 1 },
   rubedo: { src: "/assets/images/the-alchemist/menow.webp", focus: [0.5, 0.5], zoom: 1 },
 } as const satisfies Record<string, { src: string; focus: [number, number]; zoom: number }>;
+
+const ALTS = {
+  en: {
+    nigredo: "Looking out over a grey sea",
+    albedo: "Coding alone late at night, lit only by the screens",
+    citrinitas: "A desk under warm lamplight, The Alchemist on the shelf",
+    rubedo: "Standing in the sun, looking out to sea",
+  },
+  vi: {
+    nigredo: "Nhìn ra mặt biển xám",
+    albedo: "Ngồi viết mã một mình trong đêm khuya, chỉ có ánh sáng màn hình",
+    citrinitas: "Góc bàn làm việc dưới ánh đèn ấm, có cuốn Nhà Giả Kim trên kệ",
+    rubedo: "Đứng dưới nắng, nhìn ra biển lớn",
+  },
+} as const;
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -22,6 +37,7 @@ export function TheAlchemistJournal() {
   const containerRef = useRef<HTMLDivElement>(null);
   const lang = useLang();
   const t = translations[lang].chronicles.alchemist.journal;
+  const alts = ALTS[lang];
 
   useGSAP(
     () => {
@@ -87,7 +103,7 @@ export function TheAlchemistJournal() {
         <div className="order-1 md:order-2 journal-image">
           <MistFrame
             src={PHOTOS.nigredo.src}
-            alt="Looking out over a grey sea"
+            alt={alts.nigredo}
             focus={[...PHOTOS.nigredo.focus]}
             zoom={PHOTOS.nigredo.zoom}
             transmuteOnHover
@@ -101,7 +117,7 @@ export function TheAlchemistJournal() {
           {/* A real night at the keys, held in the same drifting mist as the craftings */}
           <MistFrame
             src={PHOTOS.albedo.src}
-            alt="Coding alone late at night, lit only by the screens"
+            alt={alts.albedo}
             focus={[...PHOTOS.albedo.focus]}
             zoom={PHOTOS.albedo.zoom}
             transmuteOnHover
@@ -136,7 +152,7 @@ export function TheAlchemistJournal() {
         <div className="order-1 md:order-2 journal-image">
           <MistFrame
             src={PHOTOS.citrinitas.src}
-            alt="A desk under warm lamplight, The Alchemist on the shelf"
+            alt={alts.citrinitas}
             focus={[...PHOTOS.citrinitas.focus]}
             zoom={PHOTOS.citrinitas.zoom}
             transmuteOnHover
@@ -149,7 +165,7 @@ export function TheAlchemistJournal() {
         <div className="order-1 journal-image">
           <MistFrame
             src={PHOTOS.rubedo.src}
-            alt="Standing in the sun, looking out to sea"
+            alt={alts.rubedo}
             focus={[...PHOTOS.rubedo.focus]}
             zoom={PHOTOS.rubedo.zoom}
             transmuteOnHover

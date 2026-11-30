@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/all";
 import { useGSAP } from "@gsap/react";
 import { TheAlchemistJournal } from "./TheAlchemistJournal";
 import { useLang } from "@/hooks/useLang";
+import { useAppStore } from "@/hooks/useAppStore";
 import { translations } from "@/constants/translations";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -19,6 +20,17 @@ export function TheAlchemist() {
   const theAlchemistText = t.desc;
   useGSAP(
     () => {
+      const setNavTone = useAppStore.getState().setNavTone;
+      ScrollTrigger.create({
+        trigger: containerRef.current,
+        start: "top 64px",
+        end: "bottom 64px",
+        onEnter: () => setNavTone("ink"),
+        onEnterBack: () => setNavTone("ink"),
+        onLeave: () => setNavTone("light"),
+        onLeaveBack: () => setNavTone("light"),
+      });
+
       gsap.fromTo(
         ".the-alchemist-title.line-1 .char",
         {
@@ -125,15 +137,6 @@ export function TheAlchemist() {
               className="absolute inset-0"
             />
           </div>
-          {}
-          <div
-            className="absolute inset-0 -z-10 pointer-events-none"
-            style={{
-              filter: "url(#torn-paper-filter)",
-              boxShadow:
-                "0 0 25px 5px rgba(255, 100, 0, 0.3), inset 0 0 20px rgba(180, 83, 9, 0.15)",
-            }}
-          />
         </div>
       </div>
 
@@ -173,13 +176,6 @@ export function TheAlchemist() {
           <div className="w-full space-y-12 mt-12">
             <TheAlchemistJournal />
           </div>
-        </div>
-      </div>
-
-      <div className="absolute bottom-8 right-12 opacity-30 pointer-events-none select-none">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-[1px] bg-neutral-600" />
-          <span className="font-kings text-sm text-neutral-700 tracking-wider">FOLIO III</span>
         </div>
       </div>
     </section>
