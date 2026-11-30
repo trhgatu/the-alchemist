@@ -4,49 +4,49 @@ import { useProgress } from "@react-three/drei";
 export function useProgressLoader(onDone: () => void) {
   const { progress } = useProgress();
   const [count, setCount] = useState(0);
-  const [done, setDone] = useState(false);
 
-  // Persist simulated progress across renders/effect re-runs
+  const countRef = useRef(0);
+  const progressRef = useRef(progress);
   const simulatedProgressRef = useRef(0);
+  const doneRef = useRef(false);
   const onDoneRef = useRef(onDone);
 
-  // Update ref if onDone changes
+  useEffect(() => {
+    progressRef.current = progress;
+  }, [progress]);
+
   useEffect(() => {
     onDoneRef.current = onDone;
   }, [onDone]);
 
   useEffect(() => {
-    let raf: number;
+    let raf = 0;
 
     const animate = () => {
-      // Increment simulated progress from the ref value
+      if (doneRef.current) return;
+
       simulatedProgressRef.current += (100 - simulatedProgressRef.current) * 0.05;
       if (simulatedProgressRef.current > 99.5) simulatedProgressRef.current = 100;
 
-      // Use the greater of actual progress or simulated progress
-      const targetProgress = Math.max(progress, simulatedProgressRef.current);
+      const targetProgress = Math.max(progressRef.current, simulatedProgressRef.current);
+      const next = countRef.current + (targetProgress - countRef.current) * 0.1;
 
-      setCount((prev: number) => {
-        const delta = (targetProgress - prev) * 0.1;
-        const newCount = prev + delta;
-
-        // Ensure we finish if we're very close
-        if (newCount >= 99.5 && !done) {
-          setDone(true);
-          onDoneRef.current();
-          return 100;
-        }
-        return newCount;
-      });
-
-      if (!done) {
-        raf = requestAnimationFrame(animate);
+      if (next >= 99.5) {
+        countRef.current = 100;
+        doneRef.current = true;
+        setCount(100);
+        onDoneRef.current();
+        return;
       }
+
+      countRef.current = next;
+      setCount(next);
+      raf = requestAnimationFrame(animate);
     };
 
-    animate();
+    raf = requestAnimationFrame(animate);
     return () => cancelAnimationFrame(raf);
-  }, [progress, done]);
+  }, []);
 
   return Math.floor(count);
 }
