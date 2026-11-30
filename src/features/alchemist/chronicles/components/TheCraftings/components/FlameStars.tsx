@@ -96,12 +96,6 @@ float flame(vec2 q, float fire, float seed, float wind) {
   h *= mix(1.0, 0.5, smoothstep(0.1, 1.5, y));
   h += body * smoothstep(0.25, 0.0, abs(p.x)) * smoothstep(0.7, 0.05, g.y) * 0.2;
 
-  // A bed of embers at its root, flickering coal by coal: the fire's ground
-  vec2 eb = vec2(g.x / 0.55, (g.y + 0.02) / 0.1);
-  float bedShape = exp(-dot(eb, eb) * 1.6);
-  float coals = noise(vec2(g.x * 22.0 + seed, g.y * 34.0)) * (0.55 + 0.45 * noise(vec2(g.x * 9.0, t * 2.2 + seed)));
-  h = max(h, bedShape * (0.35 + 0.75 * smoothstep(0.2, 0.7, coals)));
-
   // A faint glow around the fire
   float glow = exp(-length(vec2(g.x * 1.6, g.y - 0.5)) * 2.6) * 0.2;
   // A few sparks drifting up out of a fire that has caught
@@ -135,8 +129,6 @@ void main() {
   outColor = vec4(fireRamp(h) * a, a);
 }
 `;
-
-const NUMERALS = ["I", "II", "III", "IV", "V", "VI"];
 
 export function FlameStars({
   names,
@@ -286,8 +278,7 @@ export function FlameStars({
           className="group absolute top-0 left-0 h-[215px] w-[120px] cursor-pointer will-change-transform"
           style={{ transform: "translate3d(-300px, -300px, 0)" }}
         >
-          {/* A caption under the fire, as under a plate in an old book: the
-              chapter numeral, and the name on hover */}
+          {/* Project name appears softly on hover */}
           <span
             className="pointer-events-none absolute inset-x-0 top-[152px] flex flex-col items-center"
             style={{
@@ -295,8 +286,7 @@ export function FlameStars({
               color: "color-mix(in oklab, #fde68a calc(var(--fire, 0) * 100%), #a3a3a3)",
             }}
           >
-            <span className="font-kings text-xl leading-none">{NUMERALS[i]}</span>
-            <span className="mt-1.5 -translate-y-1 whitespace-nowrap font-garamond text-sm italic opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
+            <span className="-translate-y-1 whitespace-nowrap font-garamond text-sm italic opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:opacity-100">
               {name}
             </span>
           </span>

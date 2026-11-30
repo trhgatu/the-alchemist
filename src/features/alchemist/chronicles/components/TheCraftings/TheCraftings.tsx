@@ -8,6 +8,8 @@ import { Project } from "@/types";
 import { BackgroundLayers } from "./BackgroundLayers";
 import { OrbitalSystem } from "./OrbitalSystem";
 import { ProphecyCard } from "./ProphecyCard";
+
+const ROMAN_NUMERALS = ["I", "II", "III", "IV", "V", "VI"];
 import { useLang } from "@/hooks/useLang";
 import { translations } from "@/constants/translations";
 import { getLenis } from "@/lib/lenis";
@@ -257,7 +259,31 @@ export function TheCraftings({ projects }: ProjectHomeProps) {
           </p>
         </div>
         <div ref={gridRef} className="h-screen w-full flex overflow-hidden relative z-20 min-h-0">
-          <div className="absolute inset-0 z-0">{}</div>
+          {/* Luminous white Roman numeral in the open sky above the project title */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute top-8 left-6 z-0 md:top-14 md:left-[332px]"
+          >
+            <div className="relative flex h-24 w-36 items-center justify-start md:h-32 md:w-48">
+              {projects.map((p, i) => {
+                const active = i === activeIndex;
+                return (
+                  <span
+                    key={p._id || i}
+                    className={`absolute select-none font-garamond text-[4.5rem] md:text-[6.5rem] leading-none tracking-[0.06em] text-white/20 transition-all duration-1000 ease-out ${
+                      active ? "opacity-100 scale-100" : "opacity-0 scale-95"
+                    }`}
+                    style={{
+                      textShadow: "0 0 24px rgba(255, 255, 255, 0.22)",
+                    }}
+                  >
+                    {ROMAN_NUMERALS[i] ?? i + 1}
+                  </span>
+                );
+              })}
+            </div>
+          </div>
+
           <OrbitalSystem
             ref={orbitalRef}
             projects={projects}
