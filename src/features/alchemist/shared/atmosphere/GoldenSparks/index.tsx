@@ -23,7 +23,7 @@ const SparkShaderMaterial = {
   vertexShader: `
     uniform float uTime;
     uniform float uIgnited;
-    
+
     attribute float aScale;
     attribute float aSpeed;
     attribute float aRandom;
@@ -31,67 +31,101 @@ const SparkShaderMaterial = {
 
     varying float vProgress;
     varying float vRandom;
+    varying float vFlicker;
 
     void main() {
       vRandom = aRandom;
 
-      // Slow down drift speed (0.03 to 0.08 speed factor for serene floating)
-      float speed = (0.03 + uIgnited * 0.05) * aSpeed;
+      float speed = (0.035 + uIgnited * 0.055) * aSpeed;
       float progress = mod(uTime * speed + aRandom * 100.0, 1.0);
       vProgress = progress;
 
       vec3 pos = aOffset;
-      pos.y = mix(-6.0, 6.0, progress);
-      
-      // Gentle natural turbulence sway
-      pos.x += sin(uTime * 0.6 + aRandom * 15.0) * 0.3;
-      pos.z += cos(uTime * 0.5 + aRandom * 12.0) * 0.3;
+      pos.y = mix(-6.5, 6.5, progress);
+
+      // Multi-frequency wind turbulence & gentle lateral breeze
+      float phase = aRandom * 25.0;
+      pos.x += sin(uTime * 0.55 + progress * 5.5 + phase) * 0.55
+             + cos(uTime * 1.15 + phase * 1.7) * 0.22
+             + (aRandom - 0.35) * progress * 0.8;
+      pos.z += cos(uTime * 0.48 + progress * 4.2 + phase * 1.3) * 0.45
+             + sin(uTime * 0.95 + phase) * 0.18;
 
       vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
       gl_Position = projectionMatrix * mvPosition;
 
-      // Medium-large ember spark size
-      float sizePulse = 0.8 + 0.3 * sin(uTime * 2.5 + aRandom * 25.0);
+      // Irregular cinder flicker (two non-harmonic waves)
+      vFlicker = 0.58 + 0.42 * sin(uTime * 3.7 + aRandom * 43.0) * cos(uTime * 2.1 + aRandom * 19.0);
+
       float fade = sin(progress * 3.14159);
-      gl_PointSize = aScale * 125.0 * fade * sizePulse / (-mvPosition.z);
+      gl_PointSize = aScale * 88.0 * fade * (0.85 + 0.25 * vFlicker) / max(-mvPosition.z, 0.5);
     }
   `,
   fragmentShader: `
+    uniform float uTime;
     uniform float uOpacity;
     uniform float uIgnited;
 
     varying float vProgress;
     varying float vRandom;
+    varying float vFlicker;
+
+    float hash(vec2 p) {
+      vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+      p3 += dot(p3, p3.yzx + 33.33);
+      return fract((p3.x + p3.y) * p3.z);
+    }
+
+    float noise(vec2 x) {
+      vec2 i = floor(x), f = fract(x);
+      f = f * f * (3.0 - 2.0 * f);
+      return mix(
+        mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
+        f.y
+      );
+    }
 
     void main() {
-      // Angular Spark Shard Shape (Diamond / Asymmetric Fragment)
       vec2 st = gl_PointCoord - vec2(0.5);
 
-      // Rotate point coordinates slightly per particle to give angular variation
-      float angle = vRandom * 6.28318;
-      float cosA = cos(angle);
-      float sinA = sin(angle);
-      vec2 rotatedSt = vec2(
+      // Gentle tumble as the ash flake drifts upward
+      float spin = vRandom * 6.28318 + uTime * (0.35 + fract(vRandom * 11.3) * 0.65) * (vRandom > 0.5 ? 1.0 : -1.0);
+      float cosA = cos(spin);
+      float sinA = sin(spin);
+      vec2 p = vec2(
         cosA * st.x - sinA * st.y,
         sinA * st.x + cosA * st.y
       );
 
-      // Diamond / Shard Manhattan distance shape instead of plain circle
-      float diamondDist = abs(rotatedSt.x) * 1.2 + abs(rotatedSt.y) * 0.8;
-      if (diamondDist > 0.45) discard;
+      // Irregular torn ash flake silhouette using 2D noise (unique per particle)
+      vec2 seed = vec2(vRandom * 37.0, fract(vRandom * 17.3) * 29.0);
+      float n1 = noise(p * 5.2 + seed);
+      float n2 = noise(p * 11.5 + seed * 1.7) * 0.45;
+      float shape = (n1 * 0.68 + n2 * 0.32) - length(p * vec2(1.45, 0.95)) * 1.45;
 
-      // Sharp core with soft edge falloff
-      float strength = pow(1.0 - diamondDist / 0.45, 2.0);
-      
-      // Ember Color Ramp: Bright Gold Core -> Ember Orange -> Dark Red/Tro
-      vec3 core = vec3(1.0, 0.98, 0.85);
-      vec3 amber = vec3(1.0, 0.55, 0.08);
-      vec3 crimson = mix(vec3(0.85, 0.15, 0.05), vec3(0.3, 0.7, 1.0), 1.0 - uIgnited);
+      if (shape < 0.05) discard;
 
-      vec3 color = mix(core, amber, vProgress * 1.2);
-      color = mix(color, crimson, smoothstep(0.4, 1.0, vProgress));
+      // Crisp torn paper-ash edge
+      float alpha = smoothstep(0.05, 0.09, shape);
 
-      gl_FragColor = vec4(color, strength * uOpacity * 0.85);
+      // Burning ember lives on the outer/lower rim and crevices, while the body is dark charred ash
+      float rimHeat = smoothstep(0.24, 0.05, shape);
+      float burnSide = smoothstep(-0.15, 0.22, p.y + (n1 - 0.5) * 0.25);
+      float emberGlow = clamp(rimHeat * 0.85 + burnSide * 0.35, 0.0, 1.0) * vFlicker;
+      // Younger embers burn hotter; older flakes cool into darker ash
+      emberGlow *= mix(1.0, 0.35, smoothstep(0.35, 1.0, vProgress));
+
+      vec3 charredAsh = vec3(0.10, 0.07, 0.06);
+      vec3 redEmber = mix(vec3(0.85, 0.16, 0.02), vec3(0.25, 0.55, 0.95), 1.0 - uIgnited);
+      vec3 orangeEmber = vec3(1.0, 0.52, 0.07);
+      vec3 hotTip = vec3(1.0, 0.90, 0.55);
+
+      vec3 emberCol = mix(redEmber, orangeEmber, smoothstep(0.25, 0.7, emberGlow));
+      emberCol = mix(emberCol, hotTip, smoothstep(0.75, 1.0, emberGlow));
+
+      vec3 color = mix(charredAsh, emberCol, smoothstep(0.15, 0.85, emberGlow));
+      gl_FragColor = vec4(color, alpha * uOpacity * 0.92);
     }
   `,
 };
@@ -121,7 +155,8 @@ export function GoldenSparks({
       offsetsArr[i * 3 + 1] = 0;
       offsetsArr[i * 3 + 2] = (Math.random() - 0.5) * 10;
 
-      scalesArr[i] = 1.0 + Math.random() * 1.0;
+      // Mix of small cinder specks and larger torn ash flakes
+      scalesArr[i] = 0.6 + Math.pow(Math.random(), 2.0) * 1.1;
       speedsArr[i] = 0.5 + Math.random() * 0.8;
       randomsArr[i] = Math.random();
     }

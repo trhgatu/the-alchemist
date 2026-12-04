@@ -138,41 +138,36 @@ void main() {
     vec3 mono = mix(shadowTone, highlightTone, lum);
     mono = mix(vec3(lum), mono, 0.45);
 
-    // Balanced paper-burn edge: mostly smooth organic FBM with subtle ridged crinkles
-    float baseWave = fbm(uv * 3.2 + vec2(uTime * 0.04, -uTime * 0.03));
-    float crinkle = 1.0 - abs(snoise(uv * 9.5 - vec2(uTime * 0.05, uTime * 0.08)));
+    // Alive, flickering paper-burn edge: FBM + ridged crinkles drifting upward
+    float baseWave = fbm(uv * 3.2 + vec2(uTime * 0.18, -uTime * 0.45));
+    float crinkle = 1.0 - abs(snoise(uv * 9.5 + vec2(-uTime * 0.22, -uTime * 0.75)));
     float burnNoise = baseWave * 0.72 + crinkle * 0.28;
 
     float dissolveValue = burnNoise * 0.34 + mDist * 0.68;
     float threshold = mix(-0.10, 1.32, uBurn);
 
-    // Natural, gently crinkly edge with warm scorched rim and orange cinder band
+    // Clean reveal without muddy black scorch bands; warm flickering orange cinder edge
     float reveal = 1.0 - smoothstep(threshold, threshold + 0.08, dissolveValue);
-    float scorch = smoothstep(threshold - 0.03, threshold + 0.02, dissolveValue)
-                 * (1.0 - smoothstep(threshold + 0.02, threshold + 0.11, dissolveValue));
     float emberRim = smoothstep(threshold - 0.035, threshold + 0.015, dissolveValue)
                    - smoothstep(threshold + 0.015, threshold + 0.085, dissolveValue);
 
+    float heatFlicker = 0.85 + 0.55 * snoise(uv * 8.0 - vec2(0.0, uTime * 2.2));
     vec3 cinderColor = mix(
-      vec3(0.92, 0.26, 0.02),
-      vec3(1.0, 0.52, 0.08),
+      vec3(0.95, 0.28, 0.02),
+      vec3(1.0, 0.56, 0.08),
       clamp(emberRim * 1.4, 0.0, 1.0)
-    ) * (1.2 + snoise(uv * 10.0 + uTime) * 0.35);
+    ) * heatFlicker;
     float burnActive = smoothstep(0.01, 0.1, uBurn) * (1.0 - smoothstep(0.92, 1.0, uBurn));
 
     color = mix(mono, color, reveal);
-    color = mix(color, vec3(0.09, 0.04, 0.02), scorch * 0.72 * burnActive);
     color += cinderColor * clamp(emberRim, 0.0, 1.0) * 0.9 * burnActive;
 
-    // Drifting ash flakes and glowing embers rising from the burning frontier
+    // Glowing orange ember sparks rising from the burning frontier (no dark ash smudges)
     float ashZone = exp(-pow((dissolveValue - threshold) / 0.14, 2.0)) * burnActive;
-    vec2 ashUv = uv * vec2(22.0, 18.0) + vec2(sin(uTime * 1.3 + uv.y * 8.0) * 0.55, -uTime * 2.1);
-    float ashField = snoise(ashUv);
-    float ashFlake = smoothstep(0.62, 0.84, ashField) * ashZone;
-    float emberSpark = smoothstep(0.80, 0.94, snoise(ashUv * 1.35 + 7.3)) * ashZone;
+    vec2 ashUv = uv * vec2(22.0, 18.0) + vec2(sin(uTime * 1.8 + uv.y * 8.0) * 0.6, -uTime * 2.6);
+    float emberSpark = smoothstep(0.76, 0.92, snoise(ashUv * 1.35 + 7.3)) * ashZone;
 
-    color = mix(color, vec3(0.14, 0.10, 0.08), ashFlake * 0.75);
-    color += vec3(1.0, 0.48, 0.08) * emberSpark * 1.05;
+    color += vec3(1.0, 0.50, 0.08) * emberSpark * 1.1;
   }
 
   float spotlight = exp(-mDist * 3.2) * uHover;
