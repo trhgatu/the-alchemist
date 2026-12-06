@@ -136,7 +136,7 @@ export const ForgeFooter = () => {
 
       <div className="footer-parallax relative z-10 will-change-transform">
         {/* Grand Signature: Name Rises First at the Top of the Footer */}
-        <div aria-hidden className="relative pt-24 md:pt-36 pb-8 md:pb-12 select-none">
+        <div aria-hidden className="relative pt-16 md:pt-24 pb-6 md:pb-8 select-none">
           <div className="footer-name relative whitespace-nowrap text-center font-kings text-[15vw] leading-[0.8] will-change-transform">
             <span className="fire-flare absolute inset-0 block">trhgatu</span>
             <span className="fire relative block">trhgatu</span>
@@ -144,7 +144,7 @@ export const ForgeFooter = () => {
         </div>
 
         {/* Horizontal Links: Mail · GitHub · LinkedIn · Instagram */}
-        <div className="relative mx-auto max-w-4xl px-6 pt-6 pb-16 md:pb-24">
+        <div className="relative mx-auto max-w-4xl px-6 pt-4 pb-10 md:pb-14">
           <nav aria-label="Social and contact links" className="text-center">
             <ul className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 md:gap-16 font-garamond text-xl md:text-2xl text-neutral-400">
               {LINKS.map((item) => (
@@ -164,7 +164,7 @@ export const ForgeFooter = () => {
           </nav>
 
           {/* Colophon */}
-          <div className="mt-14 md:mt-20 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-neutral-800/60 pt-8 font-garamond text-base sm:text-lg text-neutral-400 tracking-wider">
+          <div className="mt-10 md:mt-14 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-neutral-800/60 pt-6 font-garamond text-base sm:text-lg text-neutral-400 tracking-wider">
             <p>
               &copy; {year} {OWNER}. {t.colophon.rights}
             </p>

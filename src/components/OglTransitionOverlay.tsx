@@ -54,49 +54,59 @@ const fragment = `
     return 130.0 * dot(m, g);
   }
 
+  float fbm(vec2 p) {
+    float v = 0.0;
+    float a = 0.5;
+    vec2 shift = vec2(100.0);
+    for (int i = 0; i < 4; ++i) {
+      v += a * snoise(p);
+      p = p * 2.05 + shift;
+      a *= 0.5;
+    }
+    return v;
+  }
+
   void main() {
-      // Fix aspect ratio for noise scaling
       vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);
       vec2 uv = vUv * aspect;
-      
-      // Multi-octave noise for rich smoke/liquid effect
-      float n = snoise(uv * 2.0 + uTime * 0.1);
-      float n2 = snoise(uv * 4.0 - uTime * 0.2) * 0.5;
-      float n3 = snoise(uv * 8.0 + uTime * 0.3) * 0.25;
-      float noise = (n + n2 + n3) * 0.5 + 0.5; 
 
-      // Distance from center to create a circular reveal
-      float dist = distance(vUv, vec2(0.5));
-      
-      // Threshold controlled by uProgress (0.0 to 1.0)
-      // When uProgress is 0, threshold is very low (-1.0).
-      // When uProgress is 1, threshold is very high (2.0).
-      float threshold = uProgress * 2.5 - 0.5; 
-      
-      // Mix noise and distance so it burns outwards organically
-      float dissolveValue = noise * 0.6 + dist * 0.6;
-      
-      // Calculate alpha (0 means transparent, 1 means solid black)
-      float alpha = smoothstep(threshold, threshold + 0.3, dissolveValue);
-      
-      // Golden burning edge
-      float edge = smoothstep(threshold - 0.1, threshold + 0.1, dissolveValue) - smoothstep(threshold + 0.1, threshold + 0.3, dissolveValue);
-      
-      // Base color: Very Dark Space/Charcoal
-      vec3 baseColor = vec3(0.04, 0.04, 0.05); 
-      
-      // Edge color: Glowing Amber/Gold
-      vec3 edgeColor = vec3(1.0, 0.6, 0.1) * (1.5 + snoise(uv * 10.0 + uTime) * 0.5); 
-      
-      vec3 finalColor = mix(baseColor, edgeColor, edge);
-      
-      // Force full opacity at the start to hide everything
+      // Patchy, blotchy paper burn across the screen (multiple irregular spots ignite & merge)
+      float blotch = fbm(uv * 1.45 + vec2(3.1, 1.7)) * 0.5 + 0.5;
+      float baseWave = fbm(uv * 3.0 + vec2(uTime * 0.14, -uTime * 0.35));
+      float crinkle = 1.0 - abs(snoise(uv * 8.5 + vec2(-uTime * 0.18, -uTime * 0.6)));
+      float detail = (baseWave * 0.5 + 0.5) * 0.72 + crinkle * 0.28;
+
+      float dissolveValue = blotch * 0.62 + detail * 0.38;
+      // Calibrated to actual FBM [0.25..0.75] range so the entire duration visibly burns
+      float threshold = mix(0.22, 0.82, uProgress);
+
+      // Tight, sharp burning edge instead of wide blurry fade
+      float alpha = smoothstep(threshold, threshold + 0.075, dissolveValue);
+      float emberRim = smoothstep(threshold - 0.03, threshold + 0.015, dissolveValue)
+                     - smoothstep(threshold + 0.015, threshold + 0.08, dissolveValue);
+
+      vec3 baseColor = vec3(0.04, 0.04, 0.05);
+      float heatFlicker = 0.85 + 0.55 * snoise(uv * 8.0 - vec2(0.0, uTime * 2.2));
+      vec3 edgeColor = mix(
+        vec3(0.95, 0.28, 0.02),
+        vec3(1.0, 0.56, 0.08),
+        clamp(emberRim * 1.4, 0.0, 1.0)
+      ) * heatFlicker;
+
+      vec3 finalColor = mix(baseColor, edgeColor, clamp(emberRim, 0.0, 1.0));
+
+      // Rising orange ember sparks along the burning frontier
+      float burnActive = smoothstep(0.02, 0.12, uProgress) * (1.0 - smoothstep(0.88, 0.99, uProgress));
+      float ashZone = exp(-pow((dissolveValue - threshold) / 0.12, 2.0)) * burnActive;
+      vec2 ashUv = uv * vec2(22.0, 18.0) + vec2(sin(uTime * 1.8 + uv.y * 8.0) * 0.6, -uTime * 2.6);
+      float emberSpark = smoothstep(0.76, 0.92, snoise(ashUv * 1.35 + 7.3)) * ashZone;
+      finalColor += vec3(1.0, 0.50, 0.08) * emberSpark * 1.1;
+
       if (uProgress < 0.01) {
           alpha = 1.0;
           finalColor = baseColor;
       }
-      
-      // Handle pre-multiplied alpha
+
       gl_FragColor = vec4(finalColor * alpha, alpha);
   }
 `;

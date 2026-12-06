@@ -7,7 +7,6 @@ export const translations = {
     hero: {
       role: "Creative Developer",
       tagline: "This is a record of how I learned to make things.",
-      scroll: "scroll to open",
     },
     chronicles: {
       transmutation: {
@@ -84,7 +83,14 @@ export const translations = {
       back: "All craftings",
       next: "Next",
       notFound: "This work could not be found.",
-      labels: { year: "Year", discipline: "Discipline", state: "State", materials: "Materials" },
+      labels: {
+        year: "Year",
+        discipline: "Discipline",
+        state: "State",
+        materials: "Materials",
+        origin: "Why I made this",
+        reflection: "Reflections",
+      },
     },
     common: {
       loading: "Communing with the Ether...",
@@ -100,7 +106,6 @@ export const translations = {
     hero: {
       role: "Creative Developer",
       tagline: "Đây là ghi chép về cách tôi học tạo ra mọi thứ.",
-      scroll: "cuộn để mở",
     },
     chronicles: {
       transmutation: {
@@ -176,7 +181,14 @@ export const translations = {
       back: "Tất cả tác phẩm",
       next: "Tiếp theo",
       notFound: "Không tìm thấy tác phẩm này.",
-      labels: { year: "Năm", discipline: "Lĩnh vực", state: "Trạng thái", materials: "Chất liệu" },
+      labels: {
+        year: "Năm",
+        discipline: "Lĩnh vực",
+        state: "Trạng thái",
+        materials: "Chất liệu",
+        origin: "Vì sao tôi làm",
+        reflection: "Cảm nhận",
+      },
     },
     common: {
       loading: "Đang kết nối với Ether...",

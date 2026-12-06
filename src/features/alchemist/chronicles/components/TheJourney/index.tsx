@@ -42,7 +42,12 @@ export function TheJourney() {
       gsap.set(".dawn-sun", { yPercent: 60, opacity: 0 });
       gsap.set(".dawn-land", { yPercent: 8, opacity: 0 });
       gsap.set(".dawn-air", { opacity: 0 });
-      gsap.set([".dawn-quote", ".dawn-author"], { opacity: 0, y: 24 });
+      gsap.set(".dawn-quote-word", {
+        clipPath: "inset(-20% 100% -20% -5%)",
+        opacity: 0,
+        textShadow: "0 0 22px rgba(255, 224, 160, 0.9)",
+      });
+      gsap.set(".dawn-author", { opacity: 0, y: 16 });
       gsap.set(".maktub-pen", { attr: { x: -420 } });
       gsap.set(".caravan-trail", { strokeDashoffset: 1 });
 
@@ -87,10 +92,21 @@ export function TheJourney() {
         )
         .to(".caravan-trail", { strokeDashoffset: 0, duration: 9, ease: "none" }, "onward");
 
-      // 5. The final wisdom & Maktub inscription written by hand
-      tl.to(".dawn-quote", { opacity: 1, y: 0, duration: 2.5, ease: "power2.out" }, "onward+=0.8")
-        .to(".dawn-author", { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "-=1.0")
-        .to(".maktub-pen", { attr: { x: 0 }, duration: 4, ease: "power1.inOut" }, "+=0.6")
+      // 5. The quote is written word-by-word across the sky, followed by author & Maktub
+      tl.to(
+        ".dawn-quote-word",
+        {
+          clipPath: "inset(-20% -5% -20% -5%)",
+          opacity: 1,
+          textShadow: "0 0 10px rgba(255, 220, 160, 0.25)",
+          duration: 0.45,
+          stagger: 0.14,
+          ease: "power1.inOut",
+        },
+        "onward+=0.6"
+      )
+        .to(".dawn-author", { opacity: 1, y: 0, duration: 1.5, ease: "power2.out" }, "+=0.2")
+        .to(".maktub-pen", { attr: { x: 0 }, duration: 4, ease: "power1.inOut" }, "+=0.5")
         .to({}, { duration: 2 });
     },
     { scope: containerRef, dependencies: [lang], revertOnUpdate: true }
@@ -276,7 +292,20 @@ export function TheJourney() {
         key={`dawn-${lang}`}
         className="absolute inset-x-0 top-[12%] z-40 mx-auto max-w-4xl px-6 text-center pointer-events-none"
       >
-        <p className={cn(QUOTE_CLASS, "dawn-quote")}>{t.quote}</p>
+        <p className={cn(QUOTE_CLASS, "dawn-quote")} aria-label={t.quote}>
+          {t.quote.split(" ").map((word, idx, arr) => (
+            <span
+              key={idx}
+              aria-hidden="true"
+              className={cn(
+                "dawn-quote-word inline-block will-change-[clip-path,opacity]",
+                idx < arr.length - 1 ? "mr-[0.28em]" : "mr-0"
+              )}
+            >
+              {word}
+            </span>
+          ))}
+        </p>
         <p className="dawn-author mt-4 font-garamond text-sm tracking-wide text-white/70">
           {t.author}
         </p>

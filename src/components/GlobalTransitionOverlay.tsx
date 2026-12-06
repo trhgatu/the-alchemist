@@ -39,8 +39,8 @@ export function GlobalTransitionOverlay() {
         const state = { p: 1.0 };
         activeTweenRef.current = gsap.to(state, {
           p: 0.0,
-          duration: 1.2,
-          ease: "power2.inOut",
+          duration: 1.4,
+          ease: "power1.inOut",
           onUpdate: () => {
             oglRef.current?.setProgress(state.p);
           },
@@ -66,8 +66,8 @@ export function GlobalTransitionOverlay() {
     const state = { p: 0.0 };
     activeTweenRef.current = gsap.to(state, {
       p: 1.0,
-      duration: 1.8,
-      ease: "power2.inOut",
+      duration: 2.8,
+      ease: "sine.inOut",
       onUpdate: () => {
         oglRef.current?.setProgress(state.p);
       },

@@ -3,6 +3,10 @@ export interface Project {
   slug: string;
   name: string;
   description: string;
+  /** Why this work was started. */
+  origin?: string;
+  /** Personal reflections while building it. */
+  reflection?: string;
   /** Attribution owed to borrowed assets (licensed models, photos). */
   credit?: string;
   thumbnail?: string;

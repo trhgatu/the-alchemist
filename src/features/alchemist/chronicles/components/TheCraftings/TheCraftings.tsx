@@ -270,11 +270,11 @@ export function TheCraftings({ projects }: ProjectHomeProps) {
                 return (
                   <span
                     key={p._id || i}
-                    className={`absolute select-none font-garamond text-[4.5rem] md:text-[6.5rem] leading-none tracking-[0.06em] text-white/20 transition-all duration-1000 ease-out ${
+                    className={`absolute select-none font-garamond text-[4.5rem] md:text-[6.5rem] leading-none tracking-[0.06em] text-white/45 transition-all duration-1000 ease-out ${
                       active ? "opacity-100 scale-100" : "opacity-0 scale-95"
                     }`}
                     style={{
-                      textShadow: "0 0 24px rgba(255, 255, 255, 0.22)",
+                      textShadow: "0 0 28px rgba(255, 255, 255, 0.35)",
                     }}
                   >
                     {ROMAN_NUMERALS[i] ?? i + 1}

@@ -113,19 +113,19 @@ const SparkShaderMaterial = {
       float rimHeat = smoothstep(0.24, 0.05, shape);
       float burnSide = smoothstep(-0.15, 0.22, p.y + (n1 - 0.5) * 0.25);
       float emberGlow = clamp(rimHeat * 0.85 + burnSide * 0.35, 0.0, 1.0) * vFlicker;
-      // Younger embers burn hotter; older flakes cool into darker ash
-      emberGlow *= mix(1.0, 0.35, smoothstep(0.35, 1.0, vProgress));
+      // Younger embers burn hotter; older flakes cool to deep crimson-amber (never pitch black on washi)
+      emberGlow *= mix(1.0, 0.52, smoothstep(0.35, 1.0, vProgress));
 
-      vec3 charredAsh = vec3(0.10, 0.07, 0.06);
-      vec3 redEmber = mix(vec3(0.85, 0.16, 0.02), vec3(0.25, 0.55, 0.95), 1.0 - uIgnited);
-      vec3 orangeEmber = vec3(1.0, 0.52, 0.07);
+      vec3 deepCrimson = vec3(0.45, 0.10, 0.03);
+      vec3 redEmber = mix(vec3(0.88, 0.20, 0.03), vec3(0.25, 0.55, 0.95), 1.0 - uIgnited);
+      vec3 orangeEmber = vec3(1.0, 0.54, 0.08);
       vec3 hotTip = vec3(1.0, 0.90, 0.55);
 
-      vec3 emberCol = mix(redEmber, orangeEmber, smoothstep(0.25, 0.7, emberGlow));
-      emberCol = mix(emberCol, hotTip, smoothstep(0.75, 1.0, emberGlow));
+      vec3 emberCol = mix(redEmber, orangeEmber, smoothstep(0.2, 0.68, emberGlow));
+      emberCol = mix(emberCol, hotTip, smoothstep(0.72, 1.0, emberGlow));
 
-      vec3 color = mix(charredAsh, emberCol, smoothstep(0.15, 0.85, emberGlow));
-      gl_FragColor = vec4(color, alpha * uOpacity * 0.92);
+      vec3 color = mix(deepCrimson, emberCol, smoothstep(0.05, 0.72, emberGlow));
+      gl_FragColor = vec4(color, alpha * uOpacity * 0.85);
     }
   `,
 };

@@ -199,9 +199,6 @@ export const HeroForgeEntry = () => {
             opacity: 1;
           }
         }
-        .scroll-hint {
-          animation: hint-drift 2.8s ease-in-out infinite;
-        }
       `}</style>
 
       {/* Who this is, and how to go in */}
@@ -214,9 +211,6 @@ export const HeroForgeEntry = () => {
             {t.tagline}
           </p>
         </div>
-        <p className="scroll-hint mt-6 md:mt-8 font-garamond text-sm md:text-base italic text-neutral-500 tracking-wider">
-          {t.scroll}
-        </p>
       </div>
     </section>
   );

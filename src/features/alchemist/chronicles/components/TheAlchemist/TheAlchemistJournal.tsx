@@ -90,7 +90,7 @@ export function TheAlchemistJournal() {
     <div key={lang} ref={containerRef} className="space-y-24 md:space-y-32 max-w-6xl mx-auto px-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center relative group journal-phase">
         <div className="text-left space-y-4 order-2 md:order-1 journal-text">
-          <h3 className="text-3xl sm:text-4xl font-kings text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
+          <h3 className="text-3xl sm:text-4xl font-garamond text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
             {t.nigredo.title}
           </h3>
           <p className="font-garamond text-xl sm:text-2xl leading-relaxed text-neutral-700">
@@ -125,7 +125,7 @@ export function TheAlchemistJournal() {
           />
         </div>
         <div className="text-left space-y-4 order-2 journal-text">
-          <h3 className="text-3xl sm:text-4xl font-kings text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
+          <h3 className="text-3xl sm:text-4xl font-garamond text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
             {t.albedo.title}
           </h3>
           <p className="font-garamond text-xl sm:text-2xl leading-relaxed text-neutral-700">
@@ -139,7 +139,7 @@ export function TheAlchemistJournal() {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-10 md:gap-14 items-center group journal-phase">
         <div className="text-left space-y-4 order-2 md:order-1 journal-text">
-          <h3 className="text-3xl sm:text-4xl font-kings text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
+          <h3 className="text-3xl sm:text-4xl font-garamond text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
             {t.citrinitas.title}
           </h3>
           <p className="font-garamond text-xl sm:text-2xl leading-relaxed text-neutral-700">
@@ -173,7 +173,7 @@ export function TheAlchemistJournal() {
           />
         </div>
         <div className="text-left space-y-4 order-2 journal-text">
-          <h3 className="text-3xl sm:text-4xl font-kings text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
+          <h3 className="text-3xl sm:text-4xl font-garamond text-neutral-800 tracking-wide border-b border-neutral-400/30 pb-2 inline-block">
             {t.rubedo.title}
           </h3>
           <p className="font-garamond text-xl sm:text-2xl leading-relaxed text-neutral-700">

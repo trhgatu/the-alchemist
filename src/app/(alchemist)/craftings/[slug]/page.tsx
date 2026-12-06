@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getPublicProjects } from "@/features/alchemist/craftings/services";
-import { CraftingDetailClient } from "@/features/alchemist/craftings/components/CraftingDetailClient";
+import CraftingsPage from "@/features/alchemist/craftings/pages/page";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -43,5 +43,5 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function CraftingDetailPage({ params }: PageProps) {
   const { slug } = await params;
-  return <CraftingDetailClient slug={slug} />;
+  return <CraftingsPage initialSlug={slug} />;
 }

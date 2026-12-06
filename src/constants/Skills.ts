@@ -23,7 +23,6 @@ export const SKILLS: Skill[] = [
   { name: "Redis", category: "backend", iconPath: "/assets/icons/Redis.svg" },
   { name: "Git", category: "tools", iconPath: "/assets/icons/Git.svg" },
   { name: "VSCode", category: "tools", iconPath: "/assets/icons/VSCode.svg" },
-  { name: "Postman", category: "tools", iconPath: "/assets/icons/Postman.svg" },
   { name: "Docker", category: "tools", iconPath: "/assets/icons/Docker.svg" },
   { name: "Redux", category: "frontend", iconPath: "/assets/icons/Redux.svg" },
   { name: "Golang", category: "language", iconPath: "/assets/icons/Golang.svg" },
