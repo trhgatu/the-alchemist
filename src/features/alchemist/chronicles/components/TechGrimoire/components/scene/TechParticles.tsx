@@ -87,8 +87,8 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
   const initialPositions = useMemo(() => {
     return sortedSkills.map(() => ({
       x: 0,
-      y: 0,
-      z: 0,
+      y: INITIAL_SPAWN.Y_POSITION,
+      z: 1.4,
     }));
   }, [sortedSkills]);
 
@@ -102,11 +102,14 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       const h =
         SCATTERED_POSITIONS.VERTICAL_RANGE.min +
         (idx / sortedSkills.length) * SCATTERED_POSITIONS.VERTICAL_RANGE.max;
-      const r = SCATTERED_POSITIONS.CYLINDER_RADIUS;
+      const r =
+        SCATTERED_POSITIONS.CYLINDER_RADIUS *
+        (0.55 + 0.45 * Math.sqrt((idx + 1) / sortedSkills.length));
 
       const x = r * SCATTERED_POSITIONS.HORIZONTAL_MULTIPLIER * Math.cos(theta);
       const y = h * SCATTERED_POSITIONS.VERTICAL_MULTIPLIER;
-      const z = r * SCATTERED_POSITIONS.DEPTH_MULTIPLIER * Math.sin(theta);
+      // Stay in front of the open book while remaining inside the camera frustum
+      const z = 1.6 + 0.25 * Math.sin(theta);
 
       positions.push({ x, y, z });
     });
@@ -315,9 +318,7 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       shockwaveMatRef.current.uniforms.uTime.value = state.clock.elapsedTime;
     }
 
-    if (rootRef.current) {
-      rootRef.current.position.z = THREE.MathUtils.lerp(0, 3.2, cs.burst);
-    }
+    // Keep rootRef anchored at (0, 0, 0) so the bursting star never drifts up or down on screen
     if (progress > PARTICLE_TIMING.EXPLOSION.START) {
       const time = state.clock.elapsedTime;
       groupRef.current.children.forEach((child: THREE.Object3D, i: number) => {

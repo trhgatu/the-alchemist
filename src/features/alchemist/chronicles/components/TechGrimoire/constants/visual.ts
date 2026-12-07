@@ -226,12 +226,10 @@ export const CONSTELLATION_EDGES = {
  * ĐIỀU CHỈNH VỊ TRÍ PHÂN TÁN (Orbital Phase):
  */
 export const SCATTERED_POSITIONS = {
-  /** Vertical range
-   * Phạm vi dọc (-2.2 đến +2.2)
-   */
+  /** Vertical range — balanced top & bottom across the viewport */
   VERTICAL_RANGE: {
-    min: -2.2,
-    max: 4.4,
+    min: -2.0,
+    max: 4.0,
   },
 
   /** Cylinder radius
@@ -239,15 +237,11 @@ export const SCATTERED_POSITIONS = {
    */
   CYLINDER_RADIUS: 3,
 
-  /** Horizontal multiplier
-   * Hệ số ngang
-   */
-  HORIZONTAL_MULTIPLIER: 1.5,
+  /** Horizontal multiplier (kept inside frustum when z is in front of the book) */
+  HORIZONTAL_MULTIPLIER: 1.15,
 
-  /** Vertical compression
-   * Nén dọc (0.6)
-   */
-  VERTICAL_MULTIPLIER: 0.6,
+  /** Vertical multiplier */
+  VERTICAL_MULTIPLIER: 0.72,
 
   /** Depth multiplier
    * Hệ số độ sâu (0.8)

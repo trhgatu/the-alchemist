@@ -113,14 +113,14 @@ export default function CraftingsPage({ initialSlug }: { initialSlug?: string })
         </header>
       </div>
 
-      <div className="flex flex-1 items-center pb-6">
-        <div className="relative h-[66vh] min-h-[460px] max-h-[660px] w-full">
+      <div className="flex flex-1 items-center pb-14">
+        <div className="relative h-[62vh] min-h-[440px] max-h-[620px] w-full">
           {items.length > 0 && (
             <FlexCarousel
               items={items}
               preset="liquid"
               intro="rise"
-              cardHeight={0.56}
+              cardHeight={0.5}
               gap={-12}
               squeeze={0.14}
               fit="landscape"
