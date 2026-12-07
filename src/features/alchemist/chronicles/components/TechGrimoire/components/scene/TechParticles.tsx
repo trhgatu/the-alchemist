@@ -17,13 +17,52 @@ export interface TechParticlesProps {
   scrollProgress: React.MutableRefObject<number>;
 }
 
+const SHOCKWAVE_VS = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`;
+
+const SHOCKWAVE_FS = `
+  uniform float uProgress;
+  uniform float uTime;
+  varying vec2 vUv;
+
+  void main() {
+    vec2 p = (vUv - 0.5) * 2.0;
+    float r = length(p);
+    if (r >= 1.0) discard;
+
+    float angle = atan(p.y, p.x);
+    float waveR = mix(0.04, 0.82, uProgress);
+    float band = exp(-pow((r - waveR) * 11.0, 2.0));
+    float corona = 0.82 + 0.18 * sin(angle * 6.0 + uTime * 1.5) * cos(angle * 4.0 - uTime);
+    float coreBloom = exp(-r * 3.8) * (1.0 - uProgress * 0.4);
+    float edgeFade = 1.0 - smoothstep(0.65, 1.0, r);
+    float alpha = (band * corona * 0.55 + coreBloom * 0.45) * (1.0 - uProgress) * edgeFade;
+
+    vec3 col = mix(vec3(0.95, 0.92, 0.86), vec3(1.0), band + coreBloom);
+    gl_FragColor = vec4(col * alpha, alpha);
+  }
+`;
+
 export function TechParticles({ scrollProgress }: TechParticlesProps) {
   const rootRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null);
   const coreStarRef = useRef<THREE.Sprite>(null);
   const coreStarMatRef = useRef<THREE.SpriteMaterial>(null);
   const ringRef = useRef<THREE.Mesh>(null);
-  const ringMatRef = useRef<THREE.MeshBasicMaterial>(null);
+  const shockwaveMatRef = useRef<THREE.ShaderMaterial>(null);
+
+  const shockwaveUniforms = useMemo(
+    () => ({
+      uProgress: { value: 0 },
+      uTime: { value: 0 },
+    }),
+    []
+  );
 
   const [starTexture, setStarTexture] = React.useState<THREE.Texture | null>(null);
 
@@ -270,10 +309,10 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       );
     }
 
-    if (ringRef.current && ringMatRef.current) {
+    if (ringRef.current && shockwaveMatRef.current) {
       ringRef.current.visible = cs.burst > 0.01;
-      ringRef.current.scale.setScalar(0.2 + cs.burst * 13);
-      ringMatRef.current.opacity = (1 - cs.burst) * 0.55;
+      shockwaveMatRef.current.uniforms.uProgress.value = cs.burst;
+      shockwaveMatRef.current.uniforms.uTime.value = state.clock.elapsedTime;
     }
 
     if (rootRef.current) {
@@ -359,14 +398,14 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
         </sprite>
       )}
 
-      <mesh ref={ringRef} visible={false} position={[0, 0, 0.02]}>
-        <ringGeometry args={[0.96, 1.0, 64]} />
-        <meshBasicMaterial
-          ref={ringMatRef}
-          color="#f3ead8"
+      <mesh ref={ringRef} visible={false} position={[0, 0, 0.02]} scale={16}>
+        <planeGeometry args={[2, 2]} />
+        <shaderMaterial
+          ref={shockwaveMatRef}
+          vertexShader={SHOCKWAVE_VS}
+          fragmentShader={SHOCKWAVE_FS}
+          uniforms={shockwaveUniforms}
           transparent
-          opacity={0}
-          side={THREE.DoubleSide}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
         />
