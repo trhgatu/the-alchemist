@@ -112,9 +112,11 @@ type OglStarFieldProps = {
   cool?: number;
   /** Live temperature, read every frame; overrides `cool` */
   coolRef?: React.RefObject<number>;
+  /** Multiplier for scroll-driven nebula drift (0 disables scroll offset, e.g. in footer) */
+  scrollFactor?: number;
 };
 
-export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
+export function OglStarField({ cool = 1, coolRef, scrollFactor = 1 }: OglStarFieldProps = {}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const rendererRef = useRef<Renderer | null>(null);
 
@@ -160,8 +162,8 @@ export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
 
     const handleResize = () => {
       renderer.dpr = softDpr(1);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const width = container.clientWidth || window.innerWidth;
+      const height = container.clientHeight || window.innerHeight;
       renderer.setSize(width, height);
       program.uniforms.uResolution.value = [gl.canvas.width, gl.canvas.height];
     };
@@ -171,6 +173,8 @@ export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
       targetMouseY = -(e.clientY / window.innerHeight) * 2 + 1;
     };
 
+    const ro = new ResizeObserver(handleResize);
+    ro.observe(container);
     window.addEventListener("resize", handleResize);
     window.addEventListener("mousemove", handleMouseMove);
     handleResize();
@@ -188,9 +192,9 @@ export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
       if (!still) program.uniforms.uTime.value += delta;
 
       // Smooth scroll interpolation normalized by viewport height
-      targetScroll = (window.scrollY || 0) / Math.max(window.innerHeight, 1);
+      targetScroll = ((window.scrollY || 0) / Math.max(window.innerHeight, 1)) * scrollFactor;
       currentScroll += (targetScroll - currentScroll) * 0.08;
-      program.uniforms.uScroll.value = currentScroll;
+      program.uniforms.uScroll.value = scrollFactor === 0 ? 0 : currentScroll;
 
       const targetCool = coolRef?.current ?? cool;
       program.uniforms.uCool.value += (targetCool - program.uniforms.uCool.value) * 0.08;
@@ -207,6 +211,7 @@ export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
     const offQuality = onQualityChange(handleResize);
 
     return () => {
+      ro.disconnect();
       window.removeEventListener("resize", handleResize);
       window.removeEventListener("mousemove", handleMouseMove);
       stop();
@@ -217,7 +222,7 @@ export function OglStarField({ cool = 1, coolRef }: OglStarFieldProps = {}) {
     };
     // coolRef is read per frame; only a change of the fixed value needs a rebuild
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cool]);
+  }, [cool, scrollFactor]);
 
   return <div ref={containerRef} className="absolute inset-0 w-full h-full" />;
 }

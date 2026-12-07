@@ -2,7 +2,7 @@
 
 import React from "react";
 import { usePathname } from "next/navigation";
-import { NavbarForge, ForgeFooter } from "@/components/shared/forge";
+import { NavbarForge, ForgeFooter, BackToHero } from "@/components/shared/forge";
 
 export function ForgeNavigationWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -16,6 +16,7 @@ export function ForgeNavigationWrapper({ children }: { children: React.ReactNode
       <NavbarForge />
       {children}
       {!isCraftingsRoute && <ForgeFooter />}
+      {!isCraftingsRoute && <BackToHero />}
     </>
   );
 }

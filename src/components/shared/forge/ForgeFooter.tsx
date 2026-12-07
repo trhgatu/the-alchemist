@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useLang } from "@/hooks/useLang";
 import { translations } from "@/constants/translations";
-import { getLenis } from "@/lib/lenis";
 import { OglStarField } from "@/features/alchemist/shared/atmosphere/StarField/OglStarField";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -33,35 +32,35 @@ export const ForgeFooter = () => {
 
   useGSAP(
     () => {
-      // Curtain parallax: footer content glides into view from behind TheJourney's dunes
       gsap.fromTo(
-        ".footer-parallax",
-        { yPercent: -18, opacity: 0.45 },
+        ".footer-name",
+        { y: 32, opacity: 0.2 },
         {
-          yPercent: 0,
+          y: 0,
           opacity: 1,
-          ease: "none",
+          ease: "power2.out",
           scrollTrigger: {
             trigger: scope.current,
-            start: "top bottom",
-            end: "bottom bottom",
-            scrub: true,
+            start: "top 88%",
+            end: "top 42%",
+            scrub: 1,
           },
         }
       );
 
       gsap.fromTo(
-        ".footer-name",
-        { yPercent: 30, opacity: 0.6 },
+        ".footer-meta",
+        { y: 18, opacity: 0 },
         {
-          yPercent: 0,
+          y: 0,
           opacity: 1,
-          ease: "none",
+          stagger: 0.12,
+          duration: 0.8,
+          ease: "power3.out",
           scrollTrigger: {
-            trigger: scope.current,
-            start: "top 85%",
-            end: "top 30%",
-            scrub: 1,
+            trigger: ".footer-meta",
+            start: "top 92%",
+            once: true,
           },
         }
       );
@@ -69,33 +68,27 @@ export const ForgeFooter = () => {
     { scope }
   );
 
-  const scrollToTop = () => {
-    const lenis = getLenis();
-    if (lenis) lenis.scrollTo(0, { duration: 1.8 });
-    else window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
     <footer
       ref={scope}
       className="relative w-full overflow-hidden font-garamond text-neutral-300"
       style={{
         background:
-          "radial-gradient(130% 100% at 50% 100%, #1a0c06 0%, #0d0813 35%, #06050b 70%, #030306 100%)",
+          "radial-gradient(120% 100% at 50% 100%, #170a04 0%, #09070a 42%, #05060a 78%, #030306 100%)",
       }}
     >
-      {/* Warm dusk veil softening the transition from TheJourney's desert sand */}
+      {/* Subtle obsidian veil softening the transition from TheJourney */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-36 bg-gradient-to-b from-[#2b1508]/70 via-[#0d0813]/40 to-transparent"
+        className="pointer-events-none absolute inset-x-0 top-0 z-10 h-32 bg-gradient-to-b from-[#05060a]/80 via-[#05060a]/30 to-transparent"
       />
 
       {/* Living Cosmos: Volumetric Nebula Clouds */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 z-0 opacity-80 overflow-hidden"
+        className="pointer-events-none absolute inset-0 z-0 opacity-75 overflow-hidden"
       >
-        <OglStarField cool={0.4} />
+        <OglStarField cool={0.18} scrollFactor={0} />
       </div>
 
       {/* Ambient alchemical furnace aura behind the signature name */}
@@ -134,7 +127,7 @@ export const ForgeFooter = () => {
         }
       `}</style>
 
-      <div className="footer-parallax relative z-10 will-change-transform">
+      <div className="relative z-10">
         {/* Grand Signature: Name Rises First at the Top of the Footer */}
         <div aria-hidden className="relative pt-16 md:pt-24 pb-6 md:pb-8 select-none">
           <div className="footer-name relative whitespace-nowrap text-center font-kings text-[15vw] leading-[0.8] will-change-transform">
@@ -145,15 +138,15 @@ export const ForgeFooter = () => {
 
         {/* Horizontal Links: Mail · GitHub · LinkedIn · Instagram */}
         <div className="relative mx-auto max-w-4xl px-6 pt-4 pb-10 md:pb-14">
-          <nav aria-label="Social and contact links" className="text-center">
-            <ul className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 md:gap-16 font-garamond text-xl md:text-2xl text-neutral-400">
+          <nav aria-label="Social and contact links" className="footer-meta text-center">
+            <ul className="flex flex-wrap items-center justify-center gap-8 sm:gap-12 md:gap-16 font-garamond text-xl md:text-2xl text-[#a39680]">
               {LINKS.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}
                     target={item.href.startsWith("mailto:") ? undefined : "_blank"}
                     rel={item.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="group relative inline-block py-1 tracking-wide transition-colors duration-300 hover:text-amber-200"
+                    className="group relative inline-block py-1 tracking-wide transition-colors duration-300 hover:text-[#f3ead8]"
                   >
                     <span>{item.label}</span>
                     <span className="absolute inset-x-0 bottom-0 h-[1px] bg-gradient-to-r from-transparent via-amber-200/70 to-transparent scale-x-0 transition-transform duration-300 group-hover:scale-x-100" />
@@ -164,18 +157,10 @@ export const ForgeFooter = () => {
           </nav>
 
           {/* Colophon */}
-          <div className="mt-10 md:mt-14 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-neutral-800/60 pt-6 font-garamond text-base sm:text-lg text-neutral-400 tracking-wider">
+          <div className="footer-meta mt-10 md:mt-14 flex items-center justify-center border-t border-[#e9dfcc]/12 pt-6 font-garamond text-base sm:text-lg text-[#a39680] tracking-wider text-center">
             <p>
               &copy; {year} {OWNER}. {t.colophon.rights}
             </p>
-            <button
-              type="button"
-              onClick={scrollToTop}
-              aria-label={lang === "vi" ? "Lên đầu trang" : "Back to top"}
-              className="cursor-pointer text-sm sm:text-base italic transition-colors duration-300 hover:text-amber-200"
-            >
-              ↑ {lang === "vi" ? "Đầu trang" : "Top"}
-            </button>
           </div>
         </div>
       </div>
