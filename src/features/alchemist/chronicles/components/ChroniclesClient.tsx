@@ -30,6 +30,11 @@ export function ChroniclesClient() {
   return (
     <main className="relative w-full">
       <GlobalAtmosphere isIgnited={true} />
+      <div
+        id="grimoire-flash"
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-[70] opacity-0 bg-[radial-gradient(circle_at_50%_50%,#ffffff_0%,#f8f7f4_55%,#f3f1ec_100%)]"
+      />
 
       {/* HERO INTRODUCTION */}
       <div className="relative z-20 w-full">

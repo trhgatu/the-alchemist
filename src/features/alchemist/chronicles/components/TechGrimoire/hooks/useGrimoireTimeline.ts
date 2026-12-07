@@ -3,8 +3,7 @@
  * ═══════════════════════════════════════════════════════════
  *
  * Custom hook to manage GSAP timeline for the Tech Grimoire section.
- * Handles all scroll-based animations including intro text, book entrance,
- * zoom effects, and flash transitions.
+ * Drives the scroll-scrubbed book, constellation, and climax transition.
  *
  * @module tech-grimoire/hooks/useGrimoireTimeline
  */
@@ -18,34 +17,21 @@ import type { HTMLElementRef } from "../types";
 
 gsap.registerPlugin(ScrollTrigger);
 
-/**
- * Hook parameters
- */
 export interface UseGrimoireTimelineParams {
   /** Container element ref (ScrollTrigger target) */
   containerRef: HTMLElementRef;
+  /** Fullscreen flash overlay ref used at the climax of the constellation burst */
+  flashRef?: React.RefObject<HTMLDivElement | null>;
 }
 
-/**
- * Hook return value
- */
 export interface UseGrimoireTimelineReturn {
   /** Current scroll progress (0-1) */
   scrollProgress: React.MutableRefObject<number>;
 }
 
-/**
- * Custom hook to manage Grimoire timeline animations
- *
- * @example
- * ```tsx
- * const { scrollProgress } = useGrimoireTimeline({
- *   containerRef,
- * });
- * ```
- */
 export function useGrimoireTimeline({
   containerRef,
+  flashRef,
 }: UseGrimoireTimelineParams): UseGrimoireTimelineReturn {
   const scrollProgress = useRef(0);
 
@@ -59,18 +45,35 @@ export function useGrimoireTimeline({
         refreshPriority: TIMELINE_CONFIG.REFRESH_PRIORITY,
       });
 
-      // Drives the book and the tech icons at every screen width; gating this
-      // to desktop left the progress at 0 on narrow screens, where the book
-      // has zero scale and never appears.
       gsap.timeline({
         scrollTrigger: {
           trigger: containerRef.current,
           start: "top bottom",
-          // Starts one screen before the pin, so it runs for the pin plus that screen
-          end: () => `+=${(TIMELINE_CONFIG.PIN_SCREENS + 1) * window.innerHeight}`,
+          // Runs until #craftings reaches top-top (100vh enter + PIN_SCREENS + 100vh handoff)
+          end: () => `+=${(TIMELINE_CONFIG.PIN_SCREENS + 2) * window.innerHeight}`,
           scrub: TIMELINE_CONFIG.SCRUB,
           onUpdate: (self) => {
-            scrollProgress.current = self.progress;
+            const raw = self.progress;
+            const bookEnd = (TIMELINE_CONFIG.PIN_SCREENS + 1) / (TIMELINE_CONFIG.PIN_SCREENS + 2);
+            // Keep 0..1 mapped to the exact 600vh book + constellation timeline
+            const p = Math.min(1, raw / bookEnd);
+            scrollProgress.current = p;
+
+            const flashEl = flashRef?.current ?? document.getElementById("grimoire-flash");
+            if (flashEl) {
+              // Ramp 0->1 as burst peaks at unpin (raw = bookEnd), hold while #craftings enters, clear at 1.0
+              let flash = 0;
+              const fadeInStart = bookEnd * 0.95;
+              const holdEnd = bookEnd + (1 - bookEnd) * 0.45;
+              if (raw > fadeInStart && raw < bookEnd) {
+                flash = Math.pow((raw - fadeInStart) / (bookEnd - fadeInStart), 1.3);
+              } else if (raw >= bookEnd && raw <= holdEnd) {
+                flash = 1;
+              } else if (raw > holdEnd && raw < 1.0) {
+                flash = (1.0 - raw) / (1.0 - holdEnd);
+              }
+              flashEl.style.opacity = String(Math.max(0, Math.min(1, flash)));
+            }
           },
         },
       });

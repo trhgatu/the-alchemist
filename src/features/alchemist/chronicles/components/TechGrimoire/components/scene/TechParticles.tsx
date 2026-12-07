@@ -18,7 +18,12 @@ export interface TechParticlesProps {
 }
 
 export function TechParticles({ scrollProgress }: TechParticlesProps) {
+  const rootRef = useRef<THREE.Group>(null);
   const groupRef = useRef<THREE.Group>(null);
+  const coreStarRef = useRef<THREE.Sprite>(null);
+  const coreStarMatRef = useRef<THREE.SpriteMaterial>(null);
+  const ringRef = useRef<THREE.Mesh>(null);
+  const ringMatRef = useRef<THREE.MeshBasicMaterial>(null);
 
   const [starTexture, setStarTexture] = React.useState<THREE.Texture | null>(null);
 
@@ -105,10 +110,20 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
     return sortedSkills.map(() => Math.random() * PARTICLE_TIMING.MAX_STAGGER_DELAY);
   }, [sortedSkills]);
 
+  const radialNorms = useMemo(() => {
+    const dists = finalPositions.map((p) => Math.hypot(p.x, p.y));
+    const maxD = Math.max(...dists, 1);
+    return dists.map((d) => THREE.MathUtils.clamp(d / maxD, 0, 1));
+  }, [finalPositions]);
+
   useFrame((state) => {
     if (!groupRef.current) return;
 
     const progress = scrollProgress.current;
+    const collapse = THREE.MathUtils.smoothstep(progress, 0.88, 0.965);
+    const burst = THREE.MathUtils.smoothstep(progress, 0.96, 1.0);
+    const cs = { collapse, burst };
+    if (rootRef.current) rootRef.current.visible = progress < 0.999;
     const convergeFactor = THREE.MathUtils.smoothstep(
       progress,
       PARTICLE_TIMING.CONVERGENCE.START,
@@ -146,6 +161,26 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       y = THREE.MathUtils.lerp(y, final.y, easeConverge);
       z = THREE.MathUtils.lerp(z, final.z, easeConverge);
 
+      // Organic 3D spiral vortex: inner stars pull & whip faster, outer stars trail into a 3D funnel
+      const normDist = radialNorms[i] ?? 0;
+      const starStart = 0.88 + normDist * 0.025;
+      const starEnd = 0.945 + normDist * 0.02;
+      const starCollapse = THREE.MathUtils.smoothstep(progress, starStart, starEnd);
+
+      if (starCollapse > 0) {
+        const pull = 1 - Math.pow(starCollapse, 1.85);
+        const angularAccel = Math.pow(starCollapse, 1.45);
+        const angularSpeed = (1.6 + (1 - normDist) * 2.2) * Math.PI;
+        const spin = angularAccel * angularSpeed;
+        const cosA = Math.cos(spin);
+        const sinA = Math.sin(spin);
+        const rx = x * cosA - y * sinA;
+        const ry = x * sinA + y * cosA;
+        x = rx * pull;
+        y = ry * pull;
+        z = z * pull - Math.sin(starCollapse * Math.PI) * (0.9 + normDist * 0.8);
+      }
+
       child.position.set(x, y, z);
 
       let scale = THREE.MathUtils.lerp(
@@ -166,13 +201,17 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
         scale = THREE.MathUtils.lerp(scale, PARTICLE_ANIMATION.SCALE.FINAL, convergeFactor);
       }
 
+      if (cs.collapse > 0) {
+        scale *= 1 - cs.collapse * 0.85;
+      }
+
       if (progress < PARTICLE_TIMING.EXPLOSION.START) {
         scale = 0;
       }
 
-      child.scale.setScalar(scale);
+      child.scale.setScalar(Math.max(scale, 0.0001));
       child.lookAt(state.camera.position);
-      child.visible = progress >= PARTICLE_TIMING.EXPLOSION.START;
+      child.visible = progress >= PARTICLE_TIMING.EXPLOSION.START && cs.burst < 0.85;
 
       const combinedGroup = child;
 
@@ -205,17 +244,41 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
           explosionStart,
           explosionStart + 0.05
         );
-        starSprite.material.opacity = opacityFactor * 1.0;
+        starSprite.material.opacity = opacityFactor * (1 + cs.collapse * 0.6);
 
         if (progress > PARTICLE_TIMING.EXPLOSION.START) {
           const flicker = Math.sin(state.clock.elapsedTime * 3 + i * 10) * 0.2 + 0.8;
-          starSprite.material.opacity *= flicker;
+          starSprite.material.opacity *= flicker * (1 - cs.burst * 0.9);
 
           const pulse = Math.sin(state.clock.elapsedTime * 2 + i * 5) * 0.1 + 1.0;
-          starSprite.scale.setScalar(STAR_GLOW_CONFIG.SCALE.BASE * pulse);
+          starSprite.scale.setScalar(
+            STAR_GLOW_CONFIG.SCALE.BASE * pulse * (1 + cs.collapse * 1.35)
+          );
         }
       }
     });
+
+    // Central Philosopher's Star & Shockwave Ring during burst
+    if (coreStarRef.current && coreStarMatRef.current) {
+      const starPower = cs.collapse * 0.4 + cs.burst * 1.4;
+      coreStarRef.current.visible = starPower > 0.01;
+      coreStarRef.current.scale.setScalar(0.4 + cs.collapse * 1.2 + cs.burst * 14);
+      coreStarMatRef.current.opacity = THREE.MathUtils.clamp(
+        cs.collapse * 0.6 + cs.burst * 1.5,
+        0,
+        1
+      );
+    }
+
+    if (ringRef.current && ringMatRef.current) {
+      ringRef.current.visible = cs.burst > 0.01;
+      ringRef.current.scale.setScalar(0.2 + cs.burst * 13);
+      ringMatRef.current.opacity = (1 - cs.burst) * 0.55;
+    }
+
+    if (rootRef.current) {
+      rootRef.current.position.z = THREE.MathUtils.lerp(0, 3.2, cs.burst);
+    }
     if (progress > PARTICLE_TIMING.EXPLOSION.START) {
       const time = state.clock.elapsedTime;
       groupRef.current.children.forEach((child: THREE.Object3D, i: number) => {
@@ -254,31 +317,60 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
   });
 
   return (
-    <group ref={groupRef}>
-      {sortedSkills.map((skill) => (
-        <group key={skill.name}>
-          {starTexture && (
-            <sprite
-              scale={[
-                STAR_GLOW_CONFIG.SCALE.SPRITE,
-                STAR_GLOW_CONFIG.SCALE.SPRITE,
-                STAR_GLOW_CONFIG.SCALE.SPRITE,
-              ]}
-              renderOrder={-1}
-              position={[0, 0, -0.1]}
-            >
-              <spriteMaterial
-                map={starTexture}
-                transparent
-                opacity={1.0}
-                blending={THREE.AdditiveBlending}
-                depthWrite={false}
-              />
-            </sprite>
-          )}
-          <TechIcon url={skill.iconPath} />
-        </group>
-      ))}
+    <group ref={rootRef}>
+      <group ref={groupRef}>
+        {sortedSkills.map((skill) => (
+          <group key={skill.name}>
+            {starTexture && (
+              <sprite
+                scale={[
+                  STAR_GLOW_CONFIG.SCALE.SPRITE,
+                  STAR_GLOW_CONFIG.SCALE.SPRITE,
+                  STAR_GLOW_CONFIG.SCALE.SPRITE,
+                ]}
+                renderOrder={-1}
+                position={[0, 0, -0.1]}
+              >
+                <spriteMaterial
+                  map={starTexture}
+                  transparent
+                  opacity={1.0}
+                  blending={THREE.AdditiveBlending}
+                  depthWrite={false}
+                />
+              </sprite>
+            )}
+            <TechIcon url={skill.iconPath} />
+          </group>
+        ))}
+      </group>
+
+      {starTexture && (
+        <sprite ref={coreStarRef} visible={false} position={[0, 0, 0.05]}>
+          <spriteMaterial
+            ref={coreStarMatRef}
+            map={starTexture}
+            color="#ffffff"
+            transparent
+            opacity={0}
+            blending={THREE.AdditiveBlending}
+            depthWrite={false}
+          />
+        </sprite>
+      )}
+
+      <mesh ref={ringRef} visible={false} position={[0, 0, 0.02]}>
+        <ringGeometry args={[0.96, 1.0, 64]} />
+        <meshBasicMaterial
+          ref={ringMatRef}
+          color="#f3ead8"
+          transparent
+          opacity={0}
+          side={THREE.DoubleSide}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+        />
+      </mesh>
     </group>
   );
 }

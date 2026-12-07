@@ -72,7 +72,7 @@ export const PARTICLE_TIMING = {
    * Start AFTER book entrance completes (0.5) with breathing room
    */
   CONVERGENCE: {
-    START: 0.8, // Delayed from 0.75 to give book animation more presence
+    START: 0.8,
     END: 0.85,
   },
 
@@ -90,8 +90,8 @@ export const PARTICLE_TIMING = {
    * Start 0.93 -> 0.99 (6% scroll duration - very long)
    */
   DISPERSE: {
-    START: 0.93,
-    END: 0.99,
+    START: 0.86,
+    END: 0.885,
   },
 
   /**
