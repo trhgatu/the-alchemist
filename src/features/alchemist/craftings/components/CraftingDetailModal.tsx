@@ -193,7 +193,7 @@ export function CraftingDetailModal({
             type="button"
             onClick={close}
             aria-label={lang === "vi" ? "Đóng" : "Close"}
-            className="pointer-events-auto shrink-0 cursor-pointer border border-[#e9dfcc]/20 bg-[#08090e]/80 px-3.5 py-1.5 font-garamond text-xl italic text-[#a39680] backdrop-blur-sm transition-colors hover:border-amber-200/40 hover:text-amber-200"
+            className="pointer-events-auto flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[#e9dfcc]/15 bg-[#08090e]/75 font-garamond text-lg leading-none text-[#a39680] backdrop-blur-sm transition-colors hover:border-amber-200/40 hover:text-[#f3ead8]"
           >
             ✕
           </button>
@@ -313,13 +313,20 @@ export function CraftingDetailModal({
             {figures.length > 0 && (
               <div className="modal-chrome mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
                 {figures.map((src, i) => (
-                  <div key={src} className="relative aspect-video overflow-hidden bg-neutral-900">
+                  <div
+                    key={src}
+                    className="relative aspect-video overflow-hidden bg-[#08090e] ring-1 ring-[#e9dfcc]/10"
+                  >
                     <Image
                       src={src}
                       alt={`${project.name} ${i + 1}`}
                       fill
                       sizes="(max-width: 768px) 100vw, 480px"
                       className="object-cover object-top"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_58%,rgba(8,9,14,0.62)_100%)]"
                     />
                   </div>
                 ))}

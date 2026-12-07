@@ -311,7 +311,7 @@ void main() {
   float mistDist = roundedBox(pNorm + mistDisplace, halfNorm, 0.04);
   float mask = smoothstep(0.015, -0.035, mistDist);
 
-  vec3 mistColor = vec3(0.92, 0.94, 0.98);
+  vec3 mistColor = vec3(0.95, 0.89, 0.78);
   float mistRim = exp(-pow((mistDist + 0.008) * 36.0, 2.0)) * mix(0.22, 0.42, centerWeight);
   float internalSmoke = smoke1 * 0.5 + smoke2 * 0.5;
   color += vec3(internalSmoke) * 0.055 + mistColor * mistRim;

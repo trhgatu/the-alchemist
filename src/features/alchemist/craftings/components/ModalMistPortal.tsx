@@ -133,8 +133,8 @@ void main() {
 
   vec3 color = mix(sheetColor, imgColor, imgMask);
 
-  // Luminous silver-parchment mist rim around the outer modal MistFrame only
-  vec3 mistColor = vec3(0.92, 0.94, 0.98);
+  // Luminous warm parchment mist rim around the outer modal MistFrame only
+  vec3 mistColor = vec3(0.95, 0.89, 0.78);
   float rim = exp(-pow((boxDist + 0.006) * 42.0, 2.0)) * mix(0.42, 0.34, uExpand);
   color += mistColor * rim;
 

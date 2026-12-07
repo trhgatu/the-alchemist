@@ -98,45 +98,52 @@ export default function CraftingsPage({ initialSlug }: { initialSlug?: string })
   );
 
   return (
-    <ArchiveGround className="flex min-h-screen flex-col justify-between">
-      <div ref={scope} className="mx-auto w-full max-w-7xl px-6 pt-28 md:px-12 md:pt-32">
-        <header className="flex flex-col gap-2 md:flex-row md:items-baseline md:justify-between">
-          <h1 className="intro-line font-kings text-4xl md:text-5xl text-[#f3ead8]">{t.title}</h1>
-          <p className="intro-line font-garamond italic text-lg md:text-xl text-[#a39680]">
+    <ArchiveGround className="flex min-h-screen flex-col">
+      <div
+        ref={scope}
+        className="mx-auto w-full max-w-4xl px-6 pt-20 text-center md:px-12 md:pt-24"
+      >
+        <header className="flex flex-col items-center gap-2">
+          <h1 className="intro-line font-kings text-4xl tracking-wider text-[#f3ead8] drop-shadow-[0_4px_35px_rgba(245,158,11,0.25)] md:text-5xl">
+            {t.title}
+          </h1>
+          <p className="intro-line max-w-2xl font-garamond text-lg leading-relaxed tracking-wide text-[#e9dfcc]/85 md:text-xl">
             {desc}
           </p>
         </header>
       </div>
 
-      <div className="relative h-[68vh] min-h-[460px] max-h-[680px] w-full">
-        {items.length > 0 && (
-          <FlexCarousel
-            items={items}
-            preset="liquid"
-            intro="rise"
-            cardHeight={0.56}
-            gap={-12}
-            squeeze={0.14}
-            fit="landscape"
-            radius={2}
-            lensWidth={0.74}
-            lensHeight={1.18}
-            tilt={62}
-            roundness={1}
-            bend={0.34}
-            reach={0.38}
-            curl="twist"
-            dispersion={0.35}
-            liquid={0}
-            followCursor={false}
-            autoplay={false}
-            captureWheel
-            focusOnClick={false}
-            onSelect={(_index, item, rect) => {
-              if (item.slug) openModal(item.slug, rect);
-            }}
-          />
-        )}
+      <div className="flex flex-1 items-center pb-6">
+        <div className="relative h-[66vh] min-h-[460px] max-h-[660px] w-full">
+          {items.length > 0 && (
+            <FlexCarousel
+              items={items}
+              preset="liquid"
+              intro="rise"
+              cardHeight={0.56}
+              gap={-12}
+              squeeze={0.14}
+              fit="landscape"
+              radius={2}
+              lensWidth={0.74}
+              lensHeight={1.18}
+              tilt={28}
+              roundness={1}
+              bend={0.22}
+              reach={0.38}
+              curl="twist"
+              dispersion={0.22}
+              liquid={0}
+              followCursor={false}
+              autoplay={false}
+              captureWheel
+              focusOnClick={false}
+              onSelect={(_index, item, rect) => {
+                if (item.slug) openModal(item.slug, rect);
+              }}
+            />
+          )}
+        </div>
       </div>
       {selectedSlug && (
         <CraftingDetailModal
