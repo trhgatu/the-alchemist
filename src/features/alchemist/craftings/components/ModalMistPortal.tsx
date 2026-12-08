@@ -242,7 +242,7 @@ export function ModalMistPortal({
 
       const panelEl = panelRef.current;
       const panelRect = panelEl?.getBoundingClientRect();
-      const pad = 26;
+      const pad = window.innerWidth < 640 ? 10 : 26;
       const targetBox = panelRect
         ? {
             left: panelRect.left - pad,

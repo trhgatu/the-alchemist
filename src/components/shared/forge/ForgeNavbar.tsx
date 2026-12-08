@@ -16,16 +16,16 @@ const EASE = [0.16, 1, 0.3, 1] as const;
 const TONES = {
   ink: {
     text: "text-neutral-900",
-    link: "text-neutral-900/75 hover:text-neutral-900",
+    link: "text-neutral-900/65 hover:text-neutral-900",
     faint: "text-neutral-900/45 hover:text-neutral-900",
-    seal: "bg-amber-800",
+    seal: "bg-gradient-to-r from-transparent via-amber-800/75 to-transparent",
     veil: "from-transparent",
   },
   light: {
-    text: "text-neutral-100",
-    link: "text-neutral-300 hover:text-white",
-    faint: "text-neutral-500 hover:text-white",
-    seal: "bg-amber-400",
+    text: "text-[#f3ead8]",
+    link: "text-[#a39680] hover:text-[#f3ead8]",
+    faint: "text-[#a39680]/60 hover:text-[#f3ead8]",
+    seal: "bg-gradient-to-r from-transparent via-amber-300/85 to-transparent",
     veil: "from-black/70",
   },
 } as const;
@@ -117,16 +117,17 @@ export function NavbarForge() {
                       }}
                       aria-current={active ? "page" : undefined}
                       className={cn(
-                        "relative font-garamond font-medium text-[17px] tracking-[0.01em] transition-colors duration-500",
-                        active ? tone.text : tone.link
+                        "relative font-garamond font-medium text-[17px] tracking-[0.02em] transition-colors duration-500",
+                        active ? cn(tone.text, "italic") : tone.link
                       )}
                     >
                       {item.name}
                       {active && (
                         <motion.span
                           layoutId="nav-seal"
+                          transition={{ duration: 0.45, ease: EASE }}
                           className={cn(
-                            "absolute -bottom-2.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full transition-colors duration-700",
+                            "absolute -bottom-1.5 inset-x-0 h-[1.5px] rounded-full transition-colors duration-700",
                             tone.seal
                           )}
                         />

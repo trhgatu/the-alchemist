@@ -671,9 +671,11 @@ export default function FlexCarousel({
     };
 
     const metrics = (s: Settings): Metrics => {
-      const cardH = Math.max(24, s.cardHeight * height);
+      const rawCardH = Math.max(24, s.cardHeight * height);
       const fixed = FIT_ASPECT[s.fit];
-      const widths = slots.map((slot) => (fixed || slot.aspect) * cardH);
+      const maxCardW = Math.max(120, width * 0.74);
+      const cardH = fixed ? Math.min(rawCardH, maxCardW / fixed) : rawCardH;
+      const widths = slots.map((slot) => Math.min((fixed || slot.aspect) * cardH, maxCardW));
       const centers: number[] = [];
       let cursor = 0;
       for (let i = 0; i < widths.length; i++) {

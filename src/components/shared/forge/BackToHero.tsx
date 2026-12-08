@@ -215,13 +215,13 @@ export function BackToHero() {
       aria-label={lang === "vi" ? "Về đầu trang" : "Return to top"}
       title={lang === "vi" ? "Về đầu trang" : "Return to top"}
       className={cn(
-        "fixed bottom-5 right-5 z-[60] cursor-pointer transition-all duration-500 ease-out md:bottom-7 md:right-8",
+        "fixed bottom-3 right-3 z-[60] cursor-pointer transition-all duration-500 ease-out md:bottom-7 md:right-8",
         visible
           ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
           : "pointer-events-none translate-y-4 scale-90 opacity-0"
       )}
     >
-      <div ref={canvasHostRef} className="pointer-events-none h-36 w-28 md:h-44 md:w-32" />
+      <div ref={canvasHostRef} className="pointer-events-none h-24 w-20 md:h-44 md:w-32" />
     </button>
   );
 }
