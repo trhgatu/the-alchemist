@@ -17,8 +17,8 @@ void main() {
 }
 `;
 
-// Ported directly from FlameStars: living teardrop flame that sways, flares on hover,
-// and bends subtly with cursor wind.
+// Ported directly from FlameStars: living teardrop flame that ignites from an ember,
+// sways, flares on hover, and bends subtly with cursor wind.
 const FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
 
@@ -63,12 +63,11 @@ vec3 fireRamp(float h) {
 }
 
 void main() {
-  // Root at bottom-center of canvas (x in [-0.9, 0.9], y from -0.25 up to 1.85)
   vec2 q = vec2((vUv.x - 0.5) * 1.8, vUv.y * 2.1 - 0.25);
   float t = uTime;
 
-  float scale = mix(0.76, 1.0, uFire);
-  vec2 g = q / scale;
+  float scale = mix(0.08, 1.08, smoothstep(0.0, 1.18, uFire));
+  vec2 g = q / max(scale, 0.05);
   if (g.y < -0.35 || g.y > 2.0 || abs(g.x) > 0.9) {
     outColor = vec4(0.0);
     return;
@@ -90,7 +89,6 @@ void main() {
   float core = smoothstep(0.48, 0.0, length(vec2(g.x * 1.2, g.y - 0.22)));
   h = clamp(h + core * 0.42 * uFire, 0.0, 1.0);
 
-  // Rising spark above the flame
   float spark = 0.0;
   for (int i = 0; i < 3; i++) {
     float fi = float(i);
@@ -100,15 +98,16 @@ void main() {
     spark += smoothstep(0.045, 0.0, d) * (1.0 - age) * uFire;
   }
 
-  float alpha = clamp(smoothstep(0.04, 0.42, h) + spark, 0.0, 1.0);
+  float ignite = smoothstep(0.0, 0.18, uFire);
+  float alpha = clamp(smoothstep(0.04, 0.42, h) + spark, 0.0, 1.0) * ignite;
   vec3 col = fireRamp(clamp(h + spark * 0.6, 0.0, 1.0));
   outColor = vec4(col * alpha, alpha);
 }
 `;
 
 /**
- * Floating living flame in the bottom-right corner that ignites the paper-burn
- * transition back to Hero when clicked.
+ * Floating living flame in the bottom-right corner that ignites gradually from an ember
+ * once the user scrolls past Hero, and triggers the paper-burn transition back to top.
  */
 export function BackToHero() {
   const lang = useLang();
@@ -116,16 +115,19 @@ export function BackToHero() {
   const [visible, setVisible] = useState(false);
 
   const canvasHostRef = useRef<HTMLDivElement>(null);
+  const visibleRef = useRef(false);
   const hoverRef = useRef(false);
   const windTargetRef = useRef(0);
 
   useMotionValueEvent(scrollY, "change", (latest) => {
-    setVisible(latest > (typeof window !== "undefined" ? window.innerHeight * 0.65 : 500));
+    const next = latest > (typeof window !== "undefined" ? window.innerHeight * 0.65 : 500);
+    visibleRef.current = next;
+    setVisible(next);
   });
 
   useEffect(() => {
     const host = canvasHostRef.current;
-    if (!host || !visible) return;
+    if (!host) return;
 
     const dpr = getQuality() === "low" ? 1 : Math.min(window.devicePixelRatio || 1, 2);
     const still = reducedMotion();
@@ -150,7 +152,7 @@ export function BackToHero() {
       depthWrite: false,
       uniforms: {
         uTime: { value: 0 },
-        uFire: { value: 0.82 },
+        uFire: { value: 0 },
         uWind: { value: 0 },
       },
     });
@@ -163,22 +165,44 @@ export function BackToHero() {
     };
     resize();
 
+    const ro = new ResizeObserver(resize);
+    ro.observe(host);
+
     let alive = true;
     let raf = 0;
-    let fire = 0.82;
+    let fire = 0;
     let wind = 0;
+    let speed = 1;
+    let simTime = 0;
+    let lastNow = performance.now();
 
     const render = (now: number) => {
       if (!alive) return;
-      const fireTarget = hoverRef.current ? 1.0 : 0.82;
-      fire += (fireTarget - fire) * 0.1;
+      const dt = Math.min(Math.max((now - lastNow) / 1000, 0), 0.05);
+      lastNow = now;
+
+      const fireTarget = !visibleRef.current ? 0 : hoverRef.current ? 1.18 : 0.72;
+      // Ignite gradually like catching fire, extinguish smoothly when returning to Hero
+      const rate = fireTarget > fire ? 0.045 : 0.07;
+      fire += (fireTarget - fire) * rate;
+      if (Math.abs(fireTarget - fire) < 0.002) fire = fireTarget;
+
+      const speedTarget = hoverRef.current ? 2.4 : 1.0;
+      speed += (speedTarget - speed) * 0.08;
+      if (!still) simTime += dt * speed;
+
       wind += (windTargetRef.current - wind) * 0.1;
       windTargetRef.current *= 0.94;
 
-      program.uniforms.uTime.value = still ? 0 : now * 0.001;
-      program.uniforms.uFire.value = fire;
-      program.uniforms.uWind.value = wind;
-      renderer.render({ scene: mesh });
+      if (fire > 0.002) {
+        program.uniforms.uTime.value = simTime;
+        program.uniforms.uFire.value = fire;
+        program.uniforms.uWind.value = wind;
+        renderer.render({ scene: mesh });
+      } else {
+        gl.clear(gl.COLOR_BUFFER_BIT);
+      }
+
       raf = requestAnimationFrame(render);
     };
     raf = requestAnimationFrame(render);
@@ -186,10 +210,11 @@ export function BackToHero() {
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
+      ro.disconnect();
       gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.remove();
     };
-  }, [visible]);
+  }, []);
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -215,10 +240,8 @@ export function BackToHero() {
       aria-label={lang === "vi" ? "Về đầu trang" : "Return to top"}
       title={lang === "vi" ? "Về đầu trang" : "Return to top"}
       className={cn(
-        "fixed bottom-3 right-3 z-[60] cursor-pointer transition-all duration-500 ease-out md:bottom-7 md:right-8",
-        visible
-          ? "pointer-events-auto translate-y-0 scale-100 opacity-100"
-          : "pointer-events-none translate-y-4 scale-90 opacity-0"
+        "fixed bottom-3 right-3 z-[60] cursor-pointer md:bottom-7 md:right-8",
+        visible ? "pointer-events-auto" : "pointer-events-none"
       )}
     >
       <div ref={canvasHostRef} className="pointer-events-none h-24 w-20 md:h-44 md:w-32" />
