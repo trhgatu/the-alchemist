@@ -119,10 +119,10 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
   const finalPositions = useMemo(() => {
     return sortedSkills.map((_, i) => {
       if (i === 0) {
-        return { x: -CONSTELLATION_LAYOUT.CORE_TECH_SPACING, y: 0, z: 0 };
+        return { x: -CONSTELLATION_LAYOUT.CORE_TECH_SPACING, y: 0, z: 0.9 };
       }
       if (i === 1) {
-        return { x: CONSTELLATION_LAYOUT.CORE_TECH_SPACING, y: 0, z: 0 };
+        return { x: CONSTELLATION_LAYOUT.CORE_TECH_SPACING, y: 0, z: 0.9 };
       }
 
       const idx = i - 2;
@@ -139,11 +139,12 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
 
       const offsetX = (pseudoRandomX - 0.5) * CONSTELLATION_LAYOUT.RANDOM_OFFSET * 0.3;
       const offsetY = (pseudoRandomY - 0.5) * CONSTELLATION_LAYOUT.RANDOM_OFFSET * 0.3;
+      const depthZ = (Math.sin(seed * 1.3) * 0.65 + Math.cos(angle * 2.0) * 0.35) * 2.2;
 
       return {
         x: radius * Math.cos(angle) * CONSTELLATION_LAYOUT.HORIZONTAL_MULTIPLIER + offsetX,
         y: radius * Math.sin(angle) * CONSTELLATION_LAYOUT.VERTICAL_MULTIPLIER + offsetY,
-        z: 0,
+        z: depthZ,
       };
     });
   }, [sortedSkills]);
@@ -153,7 +154,7 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
   }, [sortedSkills]);
 
   const radialNorms = useMemo(() => {
-    const dists = finalPositions.map((p) => Math.hypot(p.x, p.y));
+    const dists = finalPositions.map((p) => Math.hypot(p.x, p.y, p.z));
     const maxD = Math.max(...dists, 1);
     return dists.map((d) => THREE.MathUtils.clamp(d / maxD, 0, 1));
   }, [finalPositions]);
@@ -193,7 +194,13 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
 
       const easeScale = 1 - Math.pow(1 - particleExplosionFactor, 5);
 
-      const easeConverge = convergeFactor * convergeFactor * (3 - 2 * convergeFactor);
+      const normDist = radialNorms[i] ?? 0;
+      const starConverge = THREE.MathUtils.smoothstep(
+        progress,
+        PARTICLE_TIMING.CONVERGENCE.START - 0.015 + normDist * 0.02,
+        PARTICLE_TIMING.CONVERGENCE.END + normDist * 0.015
+      );
+      const easeConverge = starConverge * starConverge * (3 - 2 * starConverge);
 
       let x = THREE.MathUtils.lerp(initial.x, scattered.x, easePosition);
       let y = THREE.MathUtils.lerp(initial.y, scattered.y, easePosition);
@@ -203,8 +210,19 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       y = THREE.MathUtils.lerp(y, final.y, easeConverge);
       z = THREE.MathUtils.lerp(z, final.z, easeConverge);
 
+      // 3D orbital arc while converging so stars sweep around in space rather than sliding straight
+      if (starConverge > 0 && starConverge < 1) {
+        const arc = Math.sin(starConverge * Math.PI);
+        const sweepAngle = arc * (0.45 + normDist * 0.45) * (i % 2 === 0 ? 1 : -1);
+        const cosS = Math.cos(sweepAngle);
+        const sinS = Math.sin(sweepAngle);
+        const ax = x * cosS - z * sinS;
+        const az = x * sinS + z * cosS;
+        x = ax;
+        z = az;
+      }
+
       // Organic 3D spiral vortex: inner stars pull & whip faster, outer stars trail into a 3D funnel
-      const normDist = radialNorms[i] ?? 0;
       const starStart = 0.88 + normDist * 0.025;
       const starEnd = 0.945 + normDist * 0.02;
       const starCollapse = THREE.MathUtils.smoothstep(progress, starStart, starEnd);
@@ -260,14 +278,14 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
       const iconMesh = combinedGroup.children.find(
         (c: THREE.Object3D) => c.type === "Mesh"
       ) as THREE.Mesh;
+      // Atmospheric depth cue: farther stars dim slightly so near/far layers separate clearly
+      const depthFade = THREE.MathUtils.clamp(0.55 + ((z + 2.2) / 4.4) * 0.45, 0.55, 1.0);
       if (iconMesh && iconMesh.material) {
         const iconMaterial = iconMesh.material as THREE.MeshBasicMaterial;
 
-        let opacityFactor = THREE.MathUtils.smoothstep(
-          progress,
-          explosionStart,
-          explosionStart + 0.05
-        );
+        let opacityFactor =
+          THREE.MathUtils.smoothstep(progress, explosionStart, explosionStart + 0.05) *
+          THREE.MathUtils.lerp(1.0, depthFade, convergeFactor);
 
         if (progress > PARTICLE_TIMING.DISPERSE.START) {
           const fadeOut = 1 - (progress - PARTICLE_TIMING.DISPERSE.START) / 0.02;
@@ -341,18 +359,38 @@ export function TechParticles({ scrollProgress }: TechParticlesProps) {
         PARTICLE_TIMING.ROTATION_STOP.END
       );
     const swayAngle = Math.PI / 12;
-    groupRef.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.5) * 0.05;
+    const ambientStrength = 1 - cs.collapse;
+    const targetRotX = Math.sin(state.clock.elapsedTime * 0.5) * 0.08 * ambientStrength;
+    const targetRotY = Math.sin(state.clock.elapsedTime * 0.35) * 0.14 * ambientStrength;
+
+    groupRef.current.rotation.x = THREE.MathUtils.lerp(
+      groupRef.current.rotation.x,
+      targetRotX,
+      0.08
+    );
 
     if (progress <= PARTICLE_TIMING.DISPERSE.START) {
       if (progress > PARTICLE_TIMING.EXPLOSION.START) {
         const swayProgress =
           (progress - PARTICLE_TIMING.EXPLOSION.START) / (1 - PARTICLE_TIMING.EXPLOSION.START);
-        groupRef.current.rotation.y =
+        const baseY =
           THREE.MathUtils.lerp(-swayAngle * 0.5, swayAngle * 0.5, swayProgress) *
-          rotationStopFactor;
+            rotationStopFactor +
+          targetRotY;
+        groupRef.current.rotation.y = THREE.MathUtils.lerp(
+          groupRef.current.rotation.y,
+          baseY,
+          0.08
+        );
       } else {
         groupRef.current.rotation.y = 0;
       }
+    } else {
+      groupRef.current.rotation.y = THREE.MathUtils.lerp(
+        groupRef.current.rotation.y,
+        targetRotY,
+        0.08
+      );
     }
   });
 
