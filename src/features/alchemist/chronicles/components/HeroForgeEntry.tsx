@@ -203,11 +203,11 @@ export const HeroForgeEntry = () => {
 
       {/* Who this is, and how to go in */}
       <div className="hero-fade-out absolute inset-x-0 bottom-0 z-30 flex flex-col items-center justify-end px-6 pb-8 md:pb-12 text-center pointer-events-none">
-        <div className="space-y-2 md:space-y-3 max-w-4xl">
-          <p className="font-garamond font-semibold text-base sm:text-lg md:text-xl tracking-[0.25em] md:tracking-[0.3em] uppercase text-neutral-900">
+        <div className="space-y-2.5 md:space-y-3.5 max-w-5xl">
+          <p className="font-garamond font-semibold text-base sm:text-xl md:text-2xl tracking-[0.25em] md:tracking-[0.3em] uppercase text-neutral-900">
             {t.role}
           </p>
-          <p className="font-garamond text-xl sm:text-2xl md:text-3xl lg:text-4xl italic text-neutral-800 leading-snug">
+          <p className="font-garamond text-2xl sm:text-3xl md:text-4xl lg:text-5xl italic text-neutral-800 leading-snug">
             {t.tagline}
           </p>
         </div>

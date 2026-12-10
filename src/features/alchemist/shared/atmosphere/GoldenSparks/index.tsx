@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useMemo } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 
@@ -138,6 +138,17 @@ export function GoldenSparks({
   visible = true,
 }: GoldenSparksProps) {
   const shaderMaterialRef = useRef<THREE.ShaderMaterial>(null);
+  const hoverBoostRef = useRef(false);
+  const speedRef = useRef(1);
+  const simTimeRef = useRef(0);
+
+  useEffect(() => {
+    const onFlameHover = (e: Event) => {
+      hoverBoostRef.current = Boolean((e as CustomEvent<boolean>).detail);
+    };
+    window.addEventListener("alchemist-flame-hover", onFlameHover);
+    return () => window.removeEventListener("alchemist-flame-hover", onFlameHover);
+  }, []);
 
   const { positions, offsets, scales, speeds, randoms } = useMemo(() => {
     const posArr = new Float32Array(count * 3);
@@ -170,9 +181,18 @@ export function GoldenSparks({
     };
   }, [count]);
 
-  useFrame((state, delta) => {
+  useFrame((_, delta) => {
     if (!shaderMaterialRef.current) return;
-    shaderMaterialRef.current.uniforms.uTime.value = state.clock.elapsedTime;
+    const safeDelta = Math.min(delta, 0.05);
+    const targetSpeed = hoverBoostRef.current ? 3.2 : 1.0;
+    speedRef.current = THREE.MathUtils.lerp(
+      speedRef.current,
+      targetSpeed,
+      Math.min(safeDelta * 6, 1)
+    );
+    simTimeRef.current += safeDelta * speedRef.current;
+
+    shaderMaterialRef.current.uniforms.uTime.value = simTimeRef.current;
     shaderMaterialRef.current.uniforms.uIgnited.value = THREE.MathUtils.lerp(
       shaderMaterialRef.current.uniforms.uIgnited.value,
       isIgnited ? 1 : 0,

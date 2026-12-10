@@ -23,6 +23,7 @@ const FRAGMENT = /* glsl */ `#version 300 es
 precision highp float;
 
 uniform float uTime;
+uniform float uSparkTime;
 uniform float uFire;
 uniform float uWind;
 
@@ -90,12 +91,19 @@ void main() {
   h = clamp(h + core * 0.42 * uFire, 0.0, 1.0);
 
   float spark = 0.0;
-  for (int i = 0; i < 3; i++) {
+  float hoverBoost = smoothstep(0.74, 1.12, uFire);
+  for (int i = 0; i < 7; i++) {
     float fi = float(i);
-    float age = fract(t * 0.45 + fi * 0.33);
-    vec2 sp = vec2(sin(fi * 5.1 + t * 2.0) * 0.18 + uWind * age * 0.2, 0.25 + age * 1.55);
-    float d = length(g - sp);
-    spark += smoothstep(0.045, 0.0, d) * (1.0 - age) * uFire;
+    float age = fract(uSparkTime * 0.6 + fi * 0.143);
+    vec2 sp = vec2(
+      sin(fi * 5.1 + uSparkTime * 2.4) * (0.18 + 0.12 * hoverBoost) + uWind * age * 0.3,
+      0.3 + age * (1.55 + 0.25 * hoverBoost)
+    );
+    // Slightly elongated vertical ember streak so flying sparks read clearly
+    float d = length((g - sp) * vec2(1.35, 0.68));
+    float life = 1.0 - smoothstep(0.55, 1.0, age);
+    float activeMask = i < 3 ? 1.0 : hoverBoost;
+    spark += smoothstep(0.075, 0.0, d) * life * uFire * activeMask;
   }
 
   float ignite = smoothstep(0.0, 0.18, uFire);
@@ -152,6 +160,7 @@ export function BackToHero() {
       depthWrite: false,
       uniforms: {
         uTime: { value: 0 },
+        uSparkTime: { value: 0 },
         uFire: { value: 0 },
         uWind: { value: 0 },
       },
@@ -173,7 +182,9 @@ export function BackToHero() {
     let fire = 0;
     let wind = 0;
     let speed = 1;
+    let sparkSpeed = 1;
     let simTime = 0;
+    let sparkTime = 0;
     let lastNow = performance.now();
 
     const render = (now: number) => {
@@ -182,20 +193,26 @@ export function BackToHero() {
       lastNow = now;
 
       const fireTarget = !visibleRef.current ? 0 : hoverRef.current ? 1.18 : 0.72;
-      // Ignite gradually like catching fire, extinguish smoothly when returning to Hero
-      const rate = fireTarget > fire ? 0.045 : 0.07;
+      // Ignite gradually on scroll, flare quickly when hovered
+      const rate = !visibleRef.current ? 0.07 : hoverRef.current ? 0.14 : 0.045;
       fire += (fireTarget - fire) * rate;
       if (Math.abs(fireTarget - fire) < 0.002) fire = fireTarget;
 
-      const speedTarget = hoverRef.current ? 2.4 : 1.0;
-      speed += (speedTarget - speed) * 0.08;
-      if (!still) simTime += dt * speed;
+      const speedTarget = hoverRef.current ? 2.8 : 1.0;
+      const sparkSpeedTarget = hoverRef.current ? 4.8 : 1.0;
+      speed += (speedTarget - speed) * 0.14;
+      sparkSpeed += (sparkSpeedTarget - sparkSpeed) * 0.18;
+      if (!still) {
+        simTime += dt * speed;
+        sparkTime += dt * sparkSpeed;
+      }
 
       wind += (windTargetRef.current - wind) * 0.1;
       windTargetRef.current *= 0.94;
 
       if (fire > 0.002) {
         program.uniforms.uTime.value = simTime;
+        program.uniforms.uSparkTime.value = sparkTime;
         program.uniforms.uFire.value = fire;
         program.uniforms.uWind.value = wind;
         renderer.render({ scene: mesh });
@@ -216,6 +233,22 @@ export function BackToHero() {
     };
   }, []);
 
+  useEffect(() => {
+    return () => {
+      window.dispatchEvent(new CustomEvent("alchemist-flame-hover", { detail: false }));
+    };
+  }, []);
+
+  const handlePointerEnter = () => {
+    hoverRef.current = true;
+    window.dispatchEvent(new CustomEvent("alchemist-flame-hover", { detail: true }));
+  };
+
+  const handlePointerLeave = () => {
+    hoverRef.current = false;
+    window.dispatchEvent(new CustomEvent("alchemist-flame-hover", { detail: false }));
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1)) * 2 - 1;
@@ -223,6 +256,7 @@ export function BackToHero() {
   };
 
   const handleClick = () => {
+    window.dispatchEvent(new CustomEvent("alchemist-flame-hover", { detail: false }));
     window.dispatchEvent(new CustomEvent("alchemist-transition-to", { detail: { scrollY: 0 } }));
   };
 
@@ -230,12 +264,8 @@ export function BackToHero() {
     <button
       type="button"
       onClick={handleClick}
-      onPointerEnter={() => {
-        hoverRef.current = true;
-      }}
-      onPointerLeave={() => {
-        hoverRef.current = false;
-      }}
+      onPointerEnter={handlePointerEnter}
+      onPointerLeave={handlePointerLeave}
       onPointerMove={handlePointerMove}
       aria-label={lang === "vi" ? "Về đầu trang" : "Return to top"}
       title={lang === "vi" ? "Về đầu trang" : "Return to top"}
