@@ -42,6 +42,7 @@ export function NavbarForge() {
 
   const navItems = [
     { name: t.chronicles, link: "/chronicles" },
+    { name: t.path, link: "/path" },
     { name: t.craftings, link: "/craftings" },
   ];
 

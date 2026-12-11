@@ -7,16 +7,15 @@ import { NavbarForge, ForgeFooter, BackToHero } from "@/components/shared/forge"
 export function ForgeNavigationWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
 
-  // Craftings routes (/craftings and /craftings/[slug]) live on the ArchiveGround canvas
-  // with their own spatial folio and navigation. The grand home footer is hidden here.
-  const isCraftingsRoute = pathname.startsWith("/craftings");
+  // Craftings and Path routes live on the standalone ArchiveGround canvas without the home footer.
+  const isArchiveRoute = pathname.startsWith("/craftings") || pathname.startsWith("/path");
 
   return (
     <>
       <NavbarForge />
       {children}
-      {!isCraftingsRoute && <ForgeFooter />}
-      {!isCraftingsRoute && <BackToHero />}
+      {!isArchiveRoute && <ForgeFooter />}
+      {!isArchiveRoute && <BackToHero />}
     </>
   );
 }

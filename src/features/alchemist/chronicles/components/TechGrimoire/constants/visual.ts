@@ -228,8 +228,8 @@ export const CONSTELLATION_EDGES = {
 export const SCATTERED_POSITIONS = {
   /** Vertical range — balanced top & bottom across the viewport */
   VERTICAL_RANGE: {
-    min: -1,
-    max: 3.7,
+    min: -1.2,
+    max: 4.1,
   },
 
   /** Cylinder radius

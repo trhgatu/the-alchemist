@@ -200,11 +200,6 @@ export function CraftingDetailModal({
         </div>
 
         <div className="modal-chrome pr-14">
-          {project?.year && (
-            <p className="font-garamond text-base md:text-lg italic text-[#a39680]">
-              {project.year}
-            </p>
-          )}
           <h2 className="mt-2 font-garamond text-4xl italic leading-none text-[#f3ead8] sm:text-5xl md:text-7xl">
             {project?.name ?? t.notFound}
           </h2>

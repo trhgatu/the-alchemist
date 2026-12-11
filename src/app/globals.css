@@ -188,3 +188,15 @@ li,
 dd {
   text-wrap: pretty;
 }
+
+/* Fullscreen storytelling canvas: keep scroll functional while hiding native scrollbars */
+html,
+body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
+}

@@ -2,6 +2,7 @@ export const translations = {
   en: {
     nav: {
       chronicles: "Chronicles",
+      path: "Path",
       craftings: "Craftings",
     },
     hero: {
@@ -79,7 +80,7 @@ export const translations = {
       title: "The Craftings",
       visit: "Visit",
       source: "Source",
-      states: { Completed: "completed", "In Progress": "in progress" },
+      states: { Completed: "Completed", "In Progress": "In progress" },
       back: "All craftings",
       next: "Next",
       notFound: "This work could not be found.",
@@ -92,6 +93,96 @@ export const translations = {
         reflection: "Reflections",
       },
     },
+    pathPage: {
+      title: "The Path",
+      subtitle: "From foundational blueprints to founding an independent practice.",
+      cta: "Explore the Craftings →",
+      milestones: [
+        {
+          numeral: "I",
+          period: "2020 — 2024",
+          company: "HUIT",
+          fullCompany: "HUIT (HCMC University of Industry and Trade)",
+          role: "Information Systems Student",
+          summary:
+            "Studied Information Technology with a specialization in Information Systems. Developed foundational software engineering instincts, learning to map complex real-world business flows into clean technical blueprints.",
+          achievements: [
+            "Mastered core object-oriented software engineering foundations across C#, Java, and Web standard (HTML/CSS/JS) paradigms",
+            "Designed advanced data architectures utilizing relational databases (Microsoft SQL) and modern NoSQL models (MongoDB, Neo4j Graph DB)",
+            "Acquired business analysis (BA) mastery, mapping enterprise workflows and system flows into comprehensive UML schemas",
+          ],
+          materials: ["C#", "Java", "MSSQL", "MongoDB", "Neo4j", "System Analysis"],
+        },
+        {
+          numeral: "II",
+          period: "2024 — 2025",
+          company: "CyberSkill",
+          fullCompany: "CyberSkill JSC (CyberSkill Joint Stock Company)",
+          role: "Fullstack Developer",
+          summary:
+            "Began as a Frontend Developer Intern, rapidly advancing to a Fullstack Developer. Engineered high-impact client interfaces and optimized robust data architectures across multiple active production projects.",
+          achievements: [
+            "Engineered 'Colvemat' hybrid mobile platform utilizing Ionic and Angular for seamless cross-platform performance",
+            "Designed and engineered the backend for 'NextPro' e-commerce solution, leveraging Django to drive flexible and scalable product structures",
+            "Built 'DPD' (Day Past Due) financial tracking backend using NestJS and GraphQL for rapid, highly-efficient data querying",
+          ],
+          materials: ["Ionic", "Angular", "NestJS", "GraphQL", "Django"],
+        },
+        {
+          numeral: "III",
+          period: "2025 — PRESENT",
+          company: "8eyond Infinite",
+          fullCompany: "8eyond Infinite",
+          role: "Founder",
+          summary:
+            "Independent technical practice focused on high-discipline software engineering. Exploring modern architecture paradigms, building production-grade fullstack ecosystems, and crafting high-performance developer tooling.",
+          achievements: [
+            "Architecting production-grade, multi-stack core ecosystems (Go, NestJS, Next.js, Angular)",
+            "Refining complex distributed systems with Clean Architecture, DDD, and Event-Driven patterns",
+            "Engineering advanced starter templates and CLI tools designed for scalability and long-term maintainability",
+          ],
+          disciplines: [
+            {
+              id: "prima-materia",
+              symbol: "I",
+              title: "Prima Materia",
+              subtitle: "Foundations & Core Platforms",
+              items: [
+                "Go",
+                "TypeScript",
+                "JavaScript",
+                "NestJS",
+                "Next.js",
+                "Angular",
+                "React Native",
+                "Turborepo",
+              ],
+            },
+            {
+              id: "mercurius",
+              symbol: "II",
+              title: "Mercurius",
+              subtitle: "Fluid WebGL & Motion",
+              items: ["Three.js", "OGL", "Canvas", "8eyond UI"],
+            },
+            {
+              id: "ignis",
+              symbol: "III",
+              title: "Ignis",
+              subtitle: "The Crucible & Tooling",
+              items: ["Docker", "K8s", "Grafana", "Prometheus", "Advanced Starters", "8eyond CLI"],
+            },
+            {
+              id: "magnum-opus",
+              symbol: "IV",
+              title: "Magnum Opus",
+              subtitle: "System Architecture",
+              items: ["Clean Architecture", "Domain-Driven Design", "Event-Driven Architecture"],
+            },
+          ],
+        },
+      ],
+    },
     common: {
       loading: "Communing with the Ether...",
       error: "Failed to commune with the archives.",
@@ -101,6 +192,7 @@ export const translations = {
   vi: {
     nav: {
       chronicles: "Biên Niên Sử",
+      path: "Hành Trình",
       craftings: "Chế Tác",
     },
     hero: {
@@ -177,7 +269,7 @@ export const translations = {
       title: "Chế Tác",
       visit: "Xem",
       source: "Mã nguồn",
-      states: { Completed: "đã hoàn thành", "In Progress": "đang thực hiện" },
+      states: { Completed: "Đã hoàn thành", "In Progress": "Đang thực hiện" },
       back: "Tất cả tác phẩm",
       next: "Tiếp theo",
       notFound: "Không tìm thấy tác phẩm này.",
@@ -189,6 +281,96 @@ export const translations = {
         origin: "Vì sao tôi làm",
         reflection: "Cảm nhận",
       },
+    },
+    pathPage: {
+      title: "Hành Trình",
+      subtitle: "Từ những bản thiết kế nền tảng đến con đường tự xây dựng hệ sinh thái riêng.",
+      cta: "Xem các tác phẩm →",
+      milestones: [
+        {
+          numeral: "I",
+          period: "2020 — 2024",
+          company: "HUIT",
+          fullCompany: "HUIT (Trường Đại học Công Thương TP.HCM)",
+          role: "Sinh viên Hệ thống Thông tin",
+          summary:
+            "Theo học Công nghệ Thông tin chuyên ngành Hệ thống Thông tin. Hình thành tư duy kỹ thuật phần mềm nền tảng, học cách chuyển hóa các luồng nghiệp vụ phức tạp ngoài đời thực thành bản thiết kế hệ thống rõ ràng.",
+          achievements: [
+            "Nắm vững nền tảng lập trình hướng đối tượng với C#, Java và các chuẩn Web (HTML/CSS/JS)",
+            "Thiết kế kiến trúc dữ liệu trên cả cơ sở dữ liệu quan hệ (Microsoft SQL) lẫn NoSQL hiện đại (MongoDB, Neo4j Graph DB)",
+            "Rèn kỹ năng phân tích nghiệp vụ (BA), mô hình hóa quy trình doanh nghiệp và luồng hệ thống bằng sơ đồ UML",
+          ],
+          materials: ["C#", "Java", "MSSQL", "MongoDB", "Neo4j", "System Analysis"],
+        },
+        {
+          numeral: "II",
+          period: "2024 — 2025",
+          company: "CyberSkill",
+          fullCompany: "CyberSkill JSC (Công ty Cổ phần CyberSkill)",
+          role: "Fullstack Developer",
+          summary:
+            "Bắt đầu từ vị trí Frontend Developer Intern và nhanh chóng đảm nhận vai trò Fullstack Developer. Xây dựng giao diện người dùng hiệu năng cao và tối ưu kiến trúc dữ liệu trên nhiều dự án production.",
+          achievements: [
+            "Phát triển nền tảng di động đa nền tảng 'Colvemat' bằng Ionic và Angular",
+            "Thiết kế và xây dựng backend cho hệ thống thương mại điện tử 'NextPro' trên nền tảng Django",
+            "Xây dựng backend theo dõi tài chính 'DPD' (Day Past Due) với NestJS và GraphQL cho truy vấn dữ liệu tốc độ cao",
+          ],
+          materials: ["Ionic", "Angular", "NestJS", "GraphQL", "Django"],
+        },
+        {
+          numeral: "III",
+          period: "2025 — HIỆN TẠI",
+          company: "8eyond Infinite",
+          fullCompany: "8eyond Infinite",
+          role: "Founder",
+          summary:
+            "Thực hành kỹ thuật độc lập hướng tới kỷ luật phần mềm cao. Nghiên cứu các mô hình kiến trúc hiện đại, xây dựng hệ sinh thái fullstack chuẩn production và phát triển bộ công cụ cho lập trình viên.",
+          achievements: [
+            "Kiến trúc các hệ sinh thái lõi đa công nghệ chuẩn production (Go, NestJS, Next.js, Angular)",
+            "Tinh chỉnh các hệ thống phân tán phức tạp với Clean Architecture, DDD và Event-Driven",
+            "Xây dựng các bộ starter nâng cao và công cụ CLI tối ưu cho khả năng mở rộng và bảo trì dài hạn",
+          ],
+          disciplines: [
+            {
+              id: "prima-materia",
+              symbol: "I",
+              title: "Prima Materia",
+              subtitle: "Nền Tảng & Hệ Sinh Thái Lõi",
+              items: [
+                "Go",
+                "TypeScript",
+                "JavaScript",
+                "NestJS",
+                "Next.js",
+                "Angular",
+                "React Native",
+                "Turborepo",
+              ],
+            },
+            {
+              id: "mercurius",
+              symbol: "II",
+              title: "Mercurius",
+              subtitle: "WebGL & Chuyển Động",
+              items: ["Three.js", "OGL", "Canvas", "8eyond UI"],
+            },
+            {
+              id: "ignis",
+              symbol: "III",
+              title: "Ignis",
+              subtitle: "Hạ Tầng & Công Cụ Rèn",
+              items: ["Docker", "K8s", "Grafana", "Prometheus", "Advanced Starters", "8eyond CLI"],
+            },
+            {
+              id: "magnum-opus",
+              symbol: "IV",
+              title: "Magnum Opus",
+              subtitle: "Kiến Trúc Hệ Thống",
+              items: ["Clean Architecture", "Domain-Driven Design", "Event-Driven Architecture"],
+            },
+          ],
+        },
+      ],
     },
     common: {
       loading: "Đang kết nối với Ether...",
